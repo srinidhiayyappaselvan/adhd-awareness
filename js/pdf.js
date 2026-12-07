@@ -88,25 +88,25 @@ function downloadOfflineAssessmentPDF() {
   doc.line(0, HDR_H, PW, HDR_H);
 
   // QR code
-  const QR_SIZE = 26;
-  const QR_X = PW - M - QR_SIZE;
-  const QR_Y = (HDR_H - QR_SIZE) / 2;
+  // const QR_SIZE = 26;
+  // const QR_X = PW - M - QR_SIZE;
+  // const QR_Y = (HDR_H - QR_SIZE) / 2;
 
-  if (typeof QR_CODE_DATA_URL !== 'undefined' && QR_CODE_DATA_URL) {
-    doc.addImage(QR_CODE_DATA_URL, 'PNG', QR_X, QR_Y, QR_SIZE, QR_SIZE);
-  } else {
-    doc.setDrawColor(0);
-    doc.rect(QR_X, QR_Y, QR_SIZE, QR_SIZE, 'S');
+  // if (typeof QR_CODE_DATA_URL !== 'undefined' && QR_CODE_DATA_URL) {
+  //   doc.addImage(QR_CODE_DATA_URL, 'PNG', QR_X, QR_Y, QR_SIZE, QR_SIZE);
+  // } else {
+  //   doc.setDrawColor(0);
+  //   doc.rect(QR_X, QR_Y, QR_SIZE, QR_SIZE, 'S');
 
-    doc.setFontSize(6);
-    doc.setTextColor(100, 100, 100);
-    doc.text('QR', QR_X + QR_SIZE / 2, QR_Y + QR_SIZE / 2 + 1, {
-      align: 'center'
-    });
-  }
+  //   doc.setFontSize(6);
+  //   doc.setTextColor(100, 100, 100);
+  //   doc.text('QR', QR_X + QR_SIZE / 2, QR_Y + QR_SIZE / 2 + 1, {
+  //     align: 'center'
+  //   });
+  // }
 
   // Header text
-  const textAreaW = QR_X - M;
+  const textAreaW = CW;
 
   doc.setTextColor(0, 0, 0);
   doc.setFontSize(14);

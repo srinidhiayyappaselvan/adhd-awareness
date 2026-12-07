@@ -465,16 +465,16 @@
 
               <!-- SVG ring timer -->
               <div class="timer-ring-wrap" aria-label="Countdown timer" role="timer" aria-live="off">
-                <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+                <svg width="280" height="280" viewBox="0 0 280 280" aria-hidden="true">
                   <defs>
                     <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" style="stop-color:#7c3aed"/>
                       <stop offset="100%" style="stop-color:#06b6d4"/>
                     </linearGradient>
                   </defs>
-                  <circle class="timer-ring-bg" cx="100" cy="100" r="88"/>
-                  <circle class="timer-ring-progress" id="timerRingProgress" cx="100" cy="100" r="88"
-                    stroke-dasharray="553" stroke-dashoffset="0"/>
+                  <circle class="timer-ring-bg" cx="140" cy="140" r="126"/>
+                  <circle class="timer-ring-progress" id="timerRingProgress" cx="140" cy="140" r="126"
+                    stroke-dasharray="792" stroke-dashoffset="0"/>
                 </svg>
                 <div class="timer-digits">
                   <div class="timer-time" id="timerDisplay" aria-live="polite" aria-atomic="true">00:00</div>
@@ -855,7 +855,7 @@
   /* ════════════════════════════════════════════════
      TIMER
   ════════════════════════════════════════════════ */
-  const CIRCUMFERENCE = 553; // 2π × 88
+  const CIRCUMFERENCE = 792; // 2π × 126
 
   function initTimer(mins, actId) {
     clearTimerInterval();
