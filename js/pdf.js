@@ -71,11 +71,14 @@ function downloadOfflineAssessmentPDF() {
     doc.setFontSize(8.5);
 
     opts.forEach((opt, i) => {
-      const cx = M + i * 26 + 2;
+  const checkboxMargin = 8; // Align checkbox with question text
+  const optionSpacing = 26;
 
-      box(cx, y - 3.5, boxS, boxS);
-      doc.text(opt, cx + boxS + 2, y - 0.3);
-    });
+  const cx = M + checkboxMargin + i * optionSpacing;
+
+  box(cx, y - 3.5, boxS, boxS);
+  doc.text(opt, cx + boxS + 2, y - 0.3);
+});
 
     y += 6;
   };
