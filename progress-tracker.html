@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Daily Progress Tracker — Record and understand your child's daily ADHD behaviour patterns with a private, offline observation journal. CBSE Science Exhibition 2026-27.">
+  <meta name="theme-color" content="#1a56db">
+  <title>Daily Progress Tracker | ADHD Awareness — CBSE Science Exhibition 2026-27</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="awareness-ribbon" role="banner">
+    <span class="ribbon-icon">🎗️</span>
+    <strong>ADHD Awareness</strong> — Early identification and structured routines can transform a child's life.
+    <span class="ribbon-icon">🧠</span>
+    <span class="d-none d-sm-inline">This tool is for educational awareness only — not a clinical diagnosis.</span>
+  </div>
+
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand" href="index.html" aria-label="ADHD Awareness Home">
+        <span class="brand-emoji">🧠</span>
+        <span>ADHD Awareness</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="index.html"><i class="fas fa-home me-1"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html"><i class="fas fa-book-open me-1"></i>About ADHD</a></li>
+          <li class="nav-item"><a class="nav-link" href="brain-models.html"><i class="fas fa-brain me-1"></i>Brain Models</a></li>
+          <li class="nav-item"><a class="nav-link" href="assessment.html"><i class="fas fa-clipboard-check me-1"></i>Assessment</a></li>
+          <li class="nav-item"><a class="nav-link" href="morning-routine-tracker.html"><i class="fas fa-list-check me-1"></i>Morning Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="focus-smartwatch.html"><i class="fas fa-clock me-1"></i>Focus Smartwatch</a></li>
+          <li class="nav-item"><a class="nav-link" href="smart-bag-assistant.html"><i class="fas fa-bag-shopping me-1"></i>Smart Bag</a></li>
+          <li class="nav-item"><a class="nav-link" href="sitting-challenge.html"><i class="fas fa-chair me-1"></i>Sitting Challenge</a></li>
+          <li class="nav-item"><a class="nav-link active" href="progress-tracker.html" aria-current="page"><i class="fas fa-chart-line me-1"></i>Progress Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="statistics.html"><i class="fas fa-chart-bar me-1"></i>Statistics</a></li>
+          <li class="nav-item"><a class="nav-link" href="references.html"><i class="fas fa-book me-1"></i>References</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- ════════════════════════════════════════════
+         VIEW 1 — PROFILE SELECTOR
+    ════════════════════════════════════════════ -->
+    <section id="pt-view-profiles" class="pt-view" aria-label="Child Profiles" style="padding:2.5rem 0 5rem;">
+      <div class="container" style="max-width:860px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-user me-1"></i> Child Profiles</span>
+          <h2 class="section-title">Daily Progress Tracker</h2>
+        </div>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="40">
+          Track and understand your child's daily behaviour patterns. All data stays private on this device.
+        </p>
+
+        <!-- Add Profile CTA -->
+        <div class="text-center mb-4" data-aos="fade-up" data-aos-delay="80">
+          <button class="pt-btn pt-btn-primary" id="pt-add-profile-btn">
+            <i class="fas fa-plus me-2"></i>Add a Child Profile
+          </button>
+        </div>
+
+        <!-- Inline Add/Edit Profile Form -->
+        <div class="pt-card mb-4" id="pt-profile-form-wrap" style="display:none;" data-aos="fade-up">
+          <h3 class="pt-card-title" id="pt-profile-form-title"><i class="fas fa-user-plus me-2"></i>New Profile</h3>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="pt-label" for="pt-profile-name">Child's name or nickname <span class="pt-required">*</span></label>
+              <input type="text" id="pt-profile-name" class="pt-input" placeholder="e.g. Aarav" maxlength="40" autocomplete="off">
+            </div>
+            <div class="col-md-3">
+              <label class="pt-label" for="pt-profile-age">Age (optional)</label>
+              <input type="number" id="pt-profile-age" class="pt-input" placeholder="e.g. 9" min="1" max="18">
+            </div>
+            <div class="col-md-3">
+              <label class="pt-label" for="pt-profile-dob">Date of birth (optional)</label>
+              <input type="date" id="pt-profile-dob" class="pt-input">
+            </div>
+          </div>
+          <div id="pt-profile-form-error" class="pt-error-msg" style="display:none;"></div>
+          <div class="d-flex gap-2 mt-3">
+            <button class="pt-btn pt-btn-primary" id="pt-save-profile-btn"><i class="fas fa-check me-1"></i> Save</button>
+            <button class="pt-btn pt-btn-outline" id="pt-cancel-profile-btn"><i class="fas fa-times me-1"></i> Cancel</button>
+          </div>
+        </div>
+
+        <!-- Profile Cards -->
+        <div class="row g-3" id="pt-profile-list" role="list" data-aos="fade-up" data-aos-delay="100"></div>
+
+        <!-- Empty state -->
+        <div id="pt-profiles-empty" class="pt-empty-state" style="display:none;">
+          <span class="pt-empty-emoji">👨‍👩‍👧</span>
+          <div class="pt-empty-title">No profiles yet</div>
+          <div class="pt-empty-sub">Add a child profile above to get started.</div>
+        </div>
+
+        <!-- Storage warning -->
+        <div class="pt-storage-warning mt-4" id="pt-storage-warning" style="display:none;">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          Your browser does not support local storage. Data cannot be saved.
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         VIEW 2 — MONTHLY CALENDAR
+    ════════════════════════════════════════════ -->
+    <section id="pt-view-calendar" class="pt-view" style="display:none; padding:2rem 0 5rem;" aria-label="Monthly Calendar">
+      <div class="container" style="max-width:860px;">
+
+        <!-- Calendar header -->
+        <div class="pt-cal-header" data-aos="fade-up">
+          <div class="pt-profile-chip" id="pt-cal-profile-chip" role="button" tabindex="0" aria-label="Switch child profile">
+            <span id="pt-cal-child-emoji">🧒</span>
+            <span id="pt-cal-child-name">Child</span>
+            <i class="fas fa-chevron-down" style="font-size:0.65rem; opacity:0.6; margin-left:2px;"></i>
+          </div>
+          <div class="pt-month-nav">
+            <button class="pt-nav-btn" id="pt-prev-month" aria-label="Previous month"><i class="fas fa-chevron-left"></i></button>
+            <span class="pt-month-label" id="pt-month-label">Month Year</span>
+            <button class="pt-nav-btn" id="pt-next-month" aria-label="Next month"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <button class="pt-btn pt-btn-primary pt-btn-sm" id="pt-view-insights-btn">
+            <i class="fas fa-chart-bar me-1"></i><span class="d-none d-sm-inline">View </span>Insights
+          </button>
+        </div>
+
+        <!-- Calendar grid -->
+        <div class="pt-card mt-3" data-aos="fade-up" data-aos-delay="40">
+          <table role="grid" class="pt-calendar-table" aria-label="Monthly calendar">
+            <thead>
+              <tr>
+                <th scope="col" abbr="Monday">Mon</th>
+                <th scope="col" abbr="Tuesday">Tue</th>
+                <th scope="col" abbr="Wednesday">Wed</th>
+                <th scope="col" abbr="Thursday">Thu</th>
+                <th scope="col" abbr="Friday">Fri</th>
+                <th scope="col" abbr="Saturday">Sat</th>
+                <th scope="col" abbr="Sunday">Sun</th>
+              </tr>
+            </thead>
+            <tbody id="pt-calendar-body"></tbody>
+          </table>
+
+          <!-- Legend -->
+          <dl class="pt-legend">
+            <div class="pt-legend-item"><dt class="pt-legend-dot pt-dot-complete"></dt><dd>Complete entry</dd></div>
+            <div class="pt-legend-item"><dt class="pt-legend-dot pt-dot-partial"></dt><dd>Partial entry</dd></div>
+            <div class="pt-legend-item"><dt class="pt-legend-dot pt-dot-none"></dt><dd>No entry</dd></div>
+          </dl>
+          <p class="pt-cal-hint">Tap a date to record or edit observations. Future dates are not available.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         VIEW 3 — DAILY ENTRY PANEL
+    ════════════════════════════════════════════ -->
+    <section id="pt-view-entry" class="pt-view" style="display:none; padding:2rem 0 5rem;" aria-label="Daily Entry">
+      <div class="container" style="max-width:760px;">
+
+        <div class="pt-view-back-row" data-aos="fade-up">
+          <button class="pt-back-btn" id="pt-entry-back-btn">
+            <i class="fas fa-arrow-left me-2"></i>Back to Calendar
+          </button>
+          <div class="pt-entry-date-label">
+            <span id="pt-entry-date-display">—</span>
+            <span class="pt-entry-child-name" id="pt-entry-child-label"></span>
+          </div>
+        </div>
+
+        <!-- Scoring legend -->
+        <div class="pt-scoring-legend pt-card mb-4" data-aos="fade-up" data-aos-delay="40">
+          <strong style="font-size:0.82rem; color:var(--primary);">Scoring guide:</strong>
+          <span class="pt-score-pill pt-score-0">0 — Not observed</span>
+          <span class="pt-score-pill pt-score-1">1 — Mild (occasional)</span>
+          <span class="pt-score-pill pt-score-2">2 — Moderate (frequent)</span>
+          <span class="pt-score-pill pt-score-3">3 — Significant (affects daily activities)</span>
+          <span class="pt-score-pill pt-score-nr">NR — Not recorded today</span>
+        </div>
+
+        <!-- Section A: Inattention -->
+        <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="60">
+          <div class="pt-section-heading">
+            <div class="pt-section-badge pt-badge-inatt">A</div>
+            <h3 class="pt-section-title">Inattention</h3>
+          </div>
+          <div id="pt-symptoms-inattention" class="pt-symptom-list"></div>
+        </div>
+
+        <!-- Section B: Hyperactivity & Impulsivity -->
+        <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="80">
+          <div class="pt-section-heading">
+            <div class="pt-section-badge pt-badge-hyper">B</div>
+            <h3 class="pt-section-title">Hyperactivity &amp; Impulsivity</h3>
+          </div>
+          <div id="pt-symptoms-hyperactivity" class="pt-symptom-list"></div>
+        </div>
+
+        <!-- Custom symptoms -->
+        <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="pt-section-heading">
+            <div class="pt-section-badge pt-badge-custom">+</div>
+            <h3 class="pt-section-title">Additional (Custom)</h3>
+          </div>
+          <div id="pt-symptoms-custom" class="pt-symptom-list"></div>
+          <button class="pt-btn pt-btn-dashed mt-3" id="pt-add-custom-symptom-btn">
+            <i class="fas fa-plus me-1"></i> Add custom symptom
+          </button>
+          <!-- Custom symptom form -->
+          <div id="pt-custom-symptom-form" style="display:none;" class="pt-inline-form mt-3">
+            <div class="row g-2">
+              <div class="col-sm-7">
+                <input type="text" class="pt-input" id="pt-custom-symptom-name" placeholder="e.g. Sleep difficulties" maxlength="60" autocomplete="off">
+              </div>
+              <div class="col-sm-5">
+                <select class="pt-input" id="pt-custom-symptom-category" aria-label="Category">
+                  <option value="custom">Custom</option>
+                  <option value="inattention">Inattention</option>
+                  <option value="hyperactivity">Hyperactivity</option>
+                  <option value="impulsivity">Impulsivity</option>
+                </select>
+              </div>
+            </div>
+            <div id="pt-custom-symptom-error" class="pt-error-msg" style="display:none;"></div>
+            <div class="d-flex gap-2 mt-2">
+              <button class="pt-btn pt-btn-primary pt-btn-sm" id="pt-save-custom-symptom-btn"><i class="fas fa-check me-1"></i> Save</button>
+              <button class="pt-btn pt-btn-outline pt-btn-sm" id="pt-cancel-custom-symptom-btn">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Context -->
+        <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="120">
+          <h3 class="pt-section-title" style="margin-bottom:0.75rem;">Context</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;">Where were these behaviours observed today? (select all that apply)</p>
+          <div class="pt-context-checks" role="group" aria-label="Observation context">
+            <label class="pt-check-label"><input type="checkbox" id="pt-ctx-home" value="Home"><span>🏠 Home</span></label>
+            <label class="pt-check-label"><input type="checkbox" id="pt-ctx-school" value="School"><span>🏫 School</span></label>
+            <label class="pt-check-label"><input type="checkbox" id="pt-ctx-other" value="Other"><span>📍 Other</span></label>
+          </div>
+        </div>
+
+        <!-- Notes & Achievements -->
+        <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="140">
+          <h3 class="pt-section-title" style="margin-bottom:1rem;">Notes &amp; Achievements</h3>
+          <div class="mb-3">
+            <label class="pt-label" for="pt-obs-notes">Observation notes <span style="font-weight:400; color:var(--text-muted);">(optional)</span></label>
+            <textarea class="pt-input pt-textarea" id="pt-obs-notes" rows="3" placeholder="What did you notice today?"></textarea>
+          </div>
+          <div>
+            <label class="pt-label" for="pt-achievements">Positive achievements <span style="font-weight:400; color:var(--text-muted);">(optional)</span></label>
+            <textarea class="pt-input pt-textarea" id="pt-achievements" rows="2" placeholder="e.g. Completed homework with fewer reminders"></textarea>
+          </div>
+        </div>
+
+        <!-- Save / Cancel -->
+        <div class="d-flex gap-3 flex-wrap mb-2" data-aos="fade-up" data-aos-delay="160">
+          <button class="pt-btn pt-btn-primary" id="pt-save-entry-btn">
+            <i class="fas fa-save me-2"></i>Save Entry
+          </button>
+          <button class="pt-btn pt-btn-outline" id="pt-cancel-entry-btn">
+            <i class="fas fa-times me-1"></i> Cancel
+          </button>
+        </div>
+        <div id="pt-entry-saved-msg" class="pt-saved-confirm" style="display:none;">
+          <i class="fas fa-check-circle me-1"></i> Saved ✓
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         VIEW 4 — MONTHLY INSIGHTS
+    ════════════════════════════════════════════ -->
+    <section id="pt-view-insights" class="pt-view" style="display:none; padding:2rem 0 5rem;" aria-label="Monthly Insights">
+      <div class="container" style="max-width:860px;">
+
+        <div class="pt-view-back-row mb-3" data-aos="fade-up">
+          <button class="pt-back-btn" id="pt-insights-back-btn">
+            <i class="fas fa-arrow-left me-2"></i>Back to Calendar
+          </button>
+          <div class="pt-insights-heading" id="pt-insights-heading">
+            <i class="fas fa-chart-bar me-2" style="color:var(--primary);"></i>
+            <span id="pt-insights-title">Monthly Insights</span>
+          </div>
+        </div>
+
+        <!-- Insights empty state -->
+        <div id="pt-insights-empty" class="pt-empty-state pt-card" style="display:none;" data-aos="fade-up">
+          <span class="pt-empty-emoji">📊</span>
+          <div class="pt-empty-title">No observations recorded</div>
+          <div class="pt-empty-sub">Start by selecting a date on the calendar and recording today's observations.</div>
+        </div>
+
+        <!-- Insights content -->
+        <div id="pt-insights-content">
+
+          <!-- Overview stats -->
+          <div class="row g-3 mb-4" id="pt-overview-stats" data-aos="fade-up" data-aos-delay="40"></div>
+
+          <!-- Category bars -->
+          <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="60">
+            <h3 class="pt-section-title" style="margin-bottom:1rem;"><i class="fas fa-layer-group me-2" style="color:var(--primary);"></i>Category Summary</h3>
+            <div id="pt-category-bars"></div>
+          </div>
+
+          <!-- Top symptoms -->
+          <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="80">
+            <h3 class="pt-section-title" style="margin-bottom:1rem;"><i class="fas fa-list-ol me-2" style="color:var(--primary);"></i>Frequently Observed Symptoms</h3>
+            <div id="pt-top-symptoms"></div>
+          </div>
+
+          <!-- Chart -->
+          <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="100">
+            <h3 class="pt-section-title" style="margin-bottom:1rem;"><i class="fas fa-chart-bar me-2" style="color:var(--primary);"></i>Daily Observations This Month</h3>
+            <div id="pt-chart-wrap">
+              <canvas id="pt-insights-chart" style="max-height:280px;" aria-label="Bar chart of daily symptom observations"></canvas>
+            </div>
+          </div>
+
+          <!-- Positive achievements -->
+          <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="120">
+            <h3 class="pt-section-title" style="margin-bottom:1rem;"><i class="fas fa-star me-2" style="color:#f59e0b;"></i>Positive Achievements This Month</h3>
+            <ul id="pt-achievements-list" class="pt-achieve-list"></ul>
+            <p id="pt-achievements-empty" class="pt-muted-note" style="display:none;">No achievements recorded this month. Add some from the daily entry.</p>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="pt-card mb-4" data-aos="fade-up" data-aos-delay="140">
+            <h3 class="pt-section-title" style="margin-bottom:0.5rem;"><i class="fas fa-lightbulb me-2" style="color:#10b981;"></i>Practical Suggestions</h3>
+            <p class="pt-muted-note mb-3">Based on the most frequently observed behaviours this month:</p>
+            <ul id="pt-recommendations-list" class="pt-recommend-list"></ul>
+          </div>
+
+        </div><!-- /pt-insights-content -->
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" aria-label="Site footer" style="background:var(--text);color:rgba(255,255,255,0.7);text-align:center;padding:1.5rem 1rem;font-size:0.8rem;">
+    <p class="mb-1">📊 Daily Progress Tracker — Part of the ADHD Awareness Project</p>
+    <p class="mb-1">CBSE Science Exhibition 2026-27 &nbsp;|&nbsp; Amrita Vidyalayam, Thuckalay</p>
+    <p class="mb-0" style="opacity:0.5; font-size:0.75rem;"><i class="fas fa-shield-alt me-1"></i>All data stored locally on your device. No information is sent to any server.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+  'use strict';
+  AOS.init({ duration: 700, once: true });
+
+  /* ═══════════════════════════════════════════════════
+     STORAGE
+  ═══════════════════════════════════════════════════ */
+  const STORAGE_KEY = 'adhdSymptomTrackerData';
+  const DATA_VERSION = 1;
+
+  function storageAvailable() {
+    try { localStorage.setItem('__pt_test__','1'); localStorage.removeItem('__pt_test__'); return true; }
+    catch (e) { return false; }
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return freshData();
+      const d = JSON.parse(raw);
+      return (d && d.version === DATA_VERSION) ? d : migrateData(d);
+    } catch { return freshData(); }
+  }
+
+  function saveData(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { /* storage full */ }
+  }
+
+  function freshData() {
+    return { version: DATA_VERSION, profiles: [], customSymptoms: [], observations: {} };
+  }
+
+  function migrateData(old) {
+    // graceful forward migration: carry whatever is usable
+    const d = freshData();
+    if (old && Array.isArray(old.profiles))       d.profiles       = old.profiles;
+    if (old && Array.isArray(old.customSymptoms)) d.customSymptoms = old.customSymptoms;
+    if (old && old.observations && typeof old.observations === 'object') d.observations = old.observations;
+    return d;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SYMPTOM DEFINITIONS
+  ═══════════════════════════════════════════════════ */
+  const SYMPTOMS_INATTENTION = [
+    { id: 'in_01', name: 'Difficulty sustaining attention in tasks or play' },
+    { id: 'in_02', name: 'Easily distracted by external stimuli' },
+    { id: 'in_03', name: 'Often does not follow through on instructions' },
+    { id: 'in_04', name: 'Difficulty organising tasks and activities' },
+    { id: 'in_05', name: 'Avoids or dislikes tasks requiring sustained mental effort' },
+    { id: 'in_06', name: 'Loses things necessary for tasks or activities' },
+    { id: 'in_07', name: 'Forgetful in daily activities' },
+    { id: 'in_08', name: 'Does not seem to listen when spoken to directly' },
+    { id: 'in_09', name: 'Fails to give close attention — makes careless mistakes' },
+  ];
+
+  const SYMPTOMS_HYPERACTIVITY = [
+    { id: 'hy_01', name: 'Fidgeting with hands or feet, squirming in seat' },
+    { id: 'hy_02', name: 'Leaves seat in situations where remaining seated is expected' },
+    { id: 'hy_03', name: 'Runs about or climbs in situations where it is inappropriate' },
+    { id: 'hy_04', name: 'Unable to play or take part in leisure activities quietly' },
+    { id: 'hy_05', name: 'Often "on the go" or acts as if "driven by a motor"' },
+    { id: 'hy_06', name: 'Talks excessively' },
+    { id: 'hy_07', name: 'Blurts out answers before questions are completed' },
+    { id: 'hy_08', name: 'Difficulty waiting for their turn' },
+    { id: 'hy_09', name: 'Interrupts or intrudes on others' },
+    { id: 'hy_10', name: 'Difficulty engaging quietly in activities' },
+    { id: 'hy_11', name: 'Acts without thinking — impulsive decisions' },
+    { id: 'hy_12', name: 'Difficulty controlling emotions or reactions' },
+  ];
+
+  /* ═══════════════════════════════════════════════════
+     RECOMMENDATIONS PER CATEGORY
+  ═══════════════════════════════════════════════════ */
+  const RECS = {
+    inattention: [
+      'Break tasks into smaller, clearly labelled steps',
+      'Use visual schedules and checklists on paper or a whiteboard',
+      'Reduce distractions at homework time — quiet space, phone away',
+      'Give one instruction at a time and check understanding',
+      'Use timers to make task durations concrete and predictable',
+    ],
+    hyperactivity: [
+      'Build movement breaks into the day — 5 minutes every 30 minutes',
+      'Allow fidget tools (stress ball, stretchy band on chair leg) during desk work',
+      'Use kinesthetic learning — hands-on activities where possible',
+      'Praise effort and self-regulation explicitly and immediately',
+      'Create a calm-down corner with sensory tools for overwhelming moments',
+    ],
+    impulsivity: [
+      'Teach "stop and think" strategies — pause before responding',
+      'Role-play turn-taking situations at home to build the skill',
+      'Use visual cues (stop sign card) as a reminder before reacting',
+      'Celebrate moments when the child waits their turn or controls a reaction',
+      'Maintain calm, predictable routines to reduce impulsive stress responses',
+    ],
+    custom: [
+      'Observe patterns over multiple days before drawing conclusions',
+      'Note any changes in routine, diet, or sleep that may correlate with observations',
+      'Share observations with your child\'s teacher or healthcare provider as appropriate',
+    ],
+  };
+
+  /* ═══════════════════════════════════════════════════
+     STATE
+  ═══════════════════════════════════════════════════ */
+  let DB = loadData();
+  let activeProfileId = null;
+  let calYear  = new Date().getFullYear();
+  let calMonth = new Date().getMonth(); // 0-indexed
+  let entryDate = null;   // 'YYYY-MM-DD' currently editing
+  let editingProfileId   = null;
+  let editingCustomSymId = null;
+  let ptInsightsChart    = null;
+
+  /* ═══════════════════════════════════════════════════
+     UTILITIES
+  ═══════════════════════════════════════════════════ */
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function formatDateLong(iso) {
+    try {
+      const [y,m,day] = iso.split('-').map(Number);
+      return new Date(y,m-1,day).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    } catch { return iso; }
+  }
+
+  function formatDateShort(iso) {
+    try {
+      const [y,m,day] = iso.split('-').map(Number);
+      return new Date(y,m-1,day).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    } catch { return iso; }
+  }
+
+  function isFutureDate(iso) {
+    return iso > todayISO();
+  }
+
+  function obsKey(profileId, iso) { return `${profileId}__${iso}`; }
+
+  function getObs(profileId, iso) {
+    return DB.observations[obsKey(profileId, iso)] || null;
+  }
+
+  function setObs(profileId, iso, obs) {
+    DB.observations[obsKey(profileId, iso)] = obs;
+    saveData(DB);
+  }
+
+  function getProfile(id) { return DB.profiles.find(p => p.id === id) || null; }
+
+  function showView(viewId) {
+    document.querySelectorAll('.pt-view').forEach(v => {
+      v.style.display = (v.id === viewId) ? '' : 'none';
+    });
+  }
+
+  /* indicator level for a date:
+     'complete' — all 21 predefined symptoms answered (NR counts as a valid answer)
+     'partial'  — entry saved but only some predefined symptoms answered
+     'none'     — no saved entry                                                    */
+  function dateIndicator(profileId, iso) {
+    const obs = getObs(profileId, iso);
+    if (!obs) return 'none';
+    const all = [...SYMPTOMS_INATTENTION, ...SYMPTOMS_HYPERACTIVITY];
+    // A symptom is "answered" if it has a 0-3 score saved OR was explicitly recorded as NR.
+    // NR means the user saw the question and left it as Not Recorded — still counts.
+    // We track answered symptoms via the saved scores object (0-3) plus an explicit NR set.
+    const nrSet  = new Set(obs.nrSymptoms || []);
+    const answered = all.filter(s =>
+      (obs.scores && obs.scores[s.id] !== undefined && obs.scores[s.id] !== null) ||
+      nrSet.has(s.id)
+    ).length;
+    if (answered === 0)        return 'none';
+    if (answered === all.length) return 'complete';
+    return 'partial';
+  }
+
+  /* ═══════════════════════════════════════════════════
+     STORAGE WARNING
+  ═══════════════════════════════════════════════════ */
+  if (!storageAvailable()) {
+    document.getElementById('pt-storage-warning').style.display = '';
+  }
+
+  /* ═══════════════════════════════════════════════════
+     VIEW 1 — PROFILE MANAGEMENT
+  ═══════════════════════════════════════════════════ */
+  function renderProfiles() {
+    const list  = document.getElementById('pt-profile-list');
+    const empty = document.getElementById('pt-profiles-empty');
+    list.innerHTML = '';
+    if (DB.profiles.length === 0) {
+      empty.style.display = '';
+      return;
+    }
+    empty.style.display = 'none';
+    DB.profiles.forEach(p => {
+      const col = document.createElement('div');
+      col.className = 'col-sm-6 col-md-4';
+      col.setAttribute('role','listitem');
+      col.innerHTML = `
+        <div class="pt-profile-card glass-card" data-pid="${escHtml(p.id)}">
+          <div class="pt-profile-avatar">🧒</div>
+          <div class="pt-profile-info">
+            <div class="pt-profile-name">${escHtml(p.name)}</div>
+            ${p.age ? `<div class="pt-profile-meta">Age ${escHtml(String(p.age))}</div>` : ''}
+            ${p.dob  ? `<div class="pt-profile-meta">DOB ${escHtml(p.dob)}</div>` : ''}
+          </div>
+          <div class="pt-profile-actions">
+            <button class="pt-btn pt-btn-primary pt-btn-sm" data-action="select" data-pid="${escHtml(p.id)}" aria-label="Select ${escHtml(p.name)}">
+              <i class="fas fa-check me-1"></i>Select
+            </button>
+            <button class="pt-btn pt-btn-outline pt-btn-sm" data-action="edit" data-pid="${escHtml(p.id)}" aria-label="Edit ${escHtml(p.name)}">
+              <i class="fas fa-pen me-1"></i>Edit
+            </button>
+            <button class="pt-btn pt-btn-danger-sm" data-action="delete" data-pid="${escHtml(p.id)}" aria-label="Delete ${escHtml(p.name)}">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>`;
+      list.appendChild(col);
+    });
+
+    list.querySelectorAll('[data-action="select"]').forEach(btn =>
+      btn.addEventListener('click', () => selectProfile(btn.dataset.pid)));
+    list.querySelectorAll('[data-action="edit"]').forEach(btn =>
+      btn.addEventListener('click', () => openEditProfile(btn.dataset.pid)));
+    list.querySelectorAll('[data-action="delete"]').forEach(btn =>
+      btn.addEventListener('click', () => deleteProfile(btn.dataset.pid)));
+  }
+
+  function openAddProfile() {
+    editingProfileId = null;
+    document.getElementById('pt-profile-form-title').innerHTML = '<i class="fas fa-user-plus me-2"></i>New Profile';
+    document.getElementById('pt-profile-name').value = '';
+    document.getElementById('pt-profile-age').value  = '';
+    document.getElementById('pt-profile-dob').value  = '';
+    document.getElementById('pt-profile-form-error').style.display = 'none';
+    document.getElementById('pt-profile-form-wrap').style.display = '';
+    document.getElementById('pt-profile-name').focus();
+  }
+
+  function openEditProfile(id) {
+    const p = getProfile(id);
+    if (!p) return;
+    editingProfileId = id;
+    document.getElementById('pt-profile-form-title').innerHTML = '<i class="fas fa-pen me-2"></i>Edit Profile';
+    document.getElementById('pt-profile-name').value = p.name;
+    document.getElementById('pt-profile-age').value  = p.age  || '';
+    document.getElementById('pt-profile-dob').value  = p.dob  || '';
+    document.getElementById('pt-profile-form-error').style.display = 'none';
+    document.getElementById('pt-profile-form-wrap').style.display = '';
+    document.getElementById('pt-profile-name').focus();
+  }
+
+  function saveProfile() {
+    const name = document.getElementById('pt-profile-name').value.trim();
+    const age  = document.getElementById('pt-profile-age').value.trim();
+    const dob  = document.getElementById('pt-profile-dob').value.trim();
+    const errEl = document.getElementById('pt-profile-form-error');
+    errEl.style.display = 'none';
+
+    if (!name) { showProfileErr('Please enter a name or nickname.'); return; }
+    if (name.length < 2) { showProfileErr('Name must be at least 2 characters.'); return; }
+
+    // Duplicate check (excluding current editing id)
+    const dup = DB.profiles.find(p => p.name.toLowerCase() === name.toLowerCase() && p.id !== editingProfileId);
+    if (dup) { showProfileErr('A profile with this name already exists.'); return; }
+
+    if (editingProfileId) {
+      const idx = DB.profiles.findIndex(p => p.id === editingProfileId);
+      if (idx >= 0) DB.profiles[idx] = { ...DB.profiles[idx], name, age: age||'', dob: dob||'' };
+    } else {
+      DB.profiles.push({ id: 'prof_'+Date.now(), name, age: age||'', dob: dob||'' });
+    }
+    saveData(DB);
+    editingProfileId = null;
+    document.getElementById('pt-profile-form-wrap').style.display = 'none';
+    renderProfiles();
+  }
+
+  function showProfileErr(msg) {
+    const el = document.getElementById('pt-profile-form-error');
+    el.textContent = msg; el.style.display = '';
+  }
+
+  function deleteProfile(id) {
+    const p = getProfile(id);
+    if (!p) return;
+    if (!confirm(`Delete profile for "${p.name}"? All observation data for this profile will be removed.`)) return;
+    DB.profiles = DB.profiles.filter(pr => pr.id !== id);
+    // Remove observations for this profile
+    Object.keys(DB.observations).forEach(k => { if (k.startsWith(id+'__')) delete DB.observations[k]; });
+    saveData(DB);
+    if (activeProfileId === id) activeProfileId = null;
+    renderProfiles();
+  }
+
+  function selectProfile(id) {
+    activeProfileId = id;
+    calYear  = new Date().getFullYear();
+    calMonth = new Date().getMonth();
+    renderCalendar();
+    showView('pt-view-calendar');
+  }
+
+  document.getElementById('pt-add-profile-btn').addEventListener('click', openAddProfile);
+  document.getElementById('pt-save-profile-btn').addEventListener('click', saveProfile);
+  document.getElementById('pt-cancel-profile-btn').addEventListener('click', () => {
+    document.getElementById('pt-profile-form-wrap').style.display = 'none';
+    editingProfileId = null;
+  });
+
+  /* ═══════════════════════════════════════════════════
+     VIEW 2 — MONTHLY CALENDAR
+  ═══════════════════════════════════════════════════ */
+  function renderCalendar() {
+    const p = getProfile(activeProfileId);
+    if (!p) return;
+
+    // Header
+    document.getElementById('pt-cal-child-name').textContent = p.name;
+    document.getElementById('pt-month-label').textContent =
+      new Date(calYear, calMonth, 1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+
+    const tbody = document.getElementById('pt-calendar-body');
+    tbody.innerHTML = '';
+
+    // First day of month (0=Sun … 6=Sat); convert to Mon-first grid
+    const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0-Sun
+    const startOffset = (firstDay === 0) ? 6 : firstDay - 1; // Mon=0 … Sun=6
+    const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+    const today = todayISO();
+
+    let dayNum = 1;
+    let row = document.createElement('tr');
+    let cellCount = 0;
+
+    // Leading blank cells
+    for (let i = 0; i < startOffset; i++) {
+      row.appendChild(Object.assign(document.createElement('td'), { className: 'pt-cal-empty' }));
+      cellCount++;
+    }
+
+    while (dayNum <= daysInMonth) {
+      const iso = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(dayNum).padStart(2,'0')}`;
+      const isToday   = iso === today;
+      const isFuture  = iso > today;
+      const indicator = isFuture ? '' : dateIndicator(activeProfileId, iso);
+
+      const td = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.className = 'pt-cal-cell';
+      if (isToday)  btn.classList.add('pt-cal-today');
+      if (isFuture) { btn.classList.add('pt-cal-future'); btn.setAttribute('aria-disabled','true'); btn.title = 'Future dates cannot be recorded'; }
+      if (isToday)  btn.setAttribute('aria-current','date');
+
+      btn.innerHTML = `<span class="pt-cal-day-num">${dayNum}</span>`;
+      if (!isFuture && indicator !== 'none') {
+        const dot = document.createElement('span');
+        dot.className = `pt-cal-dot pt-dot-${indicator}`;
+        btn.appendChild(dot);
+      }
+
+      if (!isFuture) {
+        btn.addEventListener('click', () => openEntry(iso));
+        btn.setAttribute('aria-label', `${formatDateLong(iso)}${indicator !== 'none' ? ' — '+indicator+' entry' : ''}`);
+      }
+
+      td.appendChild(btn);
+      row.appendChild(td);
+      cellCount++;
+
+      if (cellCount % 7 === 0) {
+        tbody.appendChild(row);
+        row = document.createElement('tr');
+      }
+      dayNum++;
+    }
+
+    // Trailing blank cells
+    if (cellCount % 7 !== 0) {
+      while (cellCount % 7 !== 0) {
+        row.appendChild(Object.assign(document.createElement('td'), { className: 'pt-cal-empty' }));
+        cellCount++;
+      }
+      tbody.appendChild(row);
+    } else if (row.children.length > 0) {
+      tbody.appendChild(row);
+    }
+  }
+
+  document.getElementById('pt-prev-month').addEventListener('click', () => {
+    calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  });
+  document.getElementById('pt-next-month').addEventListener('click', () => {
+    calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  });
+  document.getElementById('pt-cal-profile-chip').addEventListener('click', () => showView('pt-view-profiles'));
+  document.getElementById('pt-cal-profile-chip').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showView('pt-view-profiles'); }
+  });
+  document.getElementById('pt-view-insights-btn').addEventListener('click', () => {
+    renderInsights();
+    showView('pt-view-insights');
+  });
+
+  /* ═══════════════════════════════════════════════════
+     VIEW 3 — DAILY ENTRY
+  ═══════════════════════════════════════════════════ */
+  function openEntry(iso) {
+    entryDate = iso;
+    const p = getProfile(activeProfileId);
+    document.getElementById('pt-entry-date-display').textContent = formatDateLong(iso);
+    document.getElementById('pt-entry-child-label').textContent  = p ? p.name : '';
+
+    renderSymptomRows('pt-symptoms-inattention', SYMPTOMS_INATTENTION, 'inattention');
+    renderSymptomRows('pt-symptoms-hyperactivity', SYMPTOMS_HYPERACTIVITY, 'hyperactivity');
+    renderCustomSymptomRows();
+
+    // Load existing entry
+    const obs = getObs(activeProfileId, iso);
+    if (obs) {
+      loadScores(obs.scores || {}, obs.nrSymptoms || []);
+      document.getElementById('pt-obs-notes').value  = obs.notes || '';
+      document.getElementById('pt-achievements').value = obs.achievements || '';
+      const ctx = obs.context || [];
+      document.getElementById('pt-ctx-home').checked   = ctx.includes('Home');
+      document.getElementById('pt-ctx-school').checked = ctx.includes('School');
+      document.getElementById('pt-ctx-other').checked  = ctx.includes('Other');
+    } else {
+      clearEntryForm();
+    }
+
+    document.getElementById('pt-entry-saved-msg').style.display = 'none';
+    showView('pt-view-entry');
+    document.getElementById('pt-view-entry').scrollTo && document.getElementById('pt-view-entry').scrollTo(0,0);
+    window.scrollTo(0,0);
+  }
+
+  function clearEntryForm() {
+    document.querySelectorAll('.pt-score-btn').forEach(btn => {
+      btn.classList.remove('pt-score-active');
+    });
+    document.getElementById('pt-obs-notes').value  = '';
+    document.getElementById('pt-achievements').value = '';
+    document.getElementById('pt-ctx-home').checked   = false;
+    document.getElementById('pt-ctx-school').checked = false;
+    document.getElementById('pt-ctx-other').checked  = false;
+  }
+
+  function loadScores(scores, nrSymptoms) {
+    const nrSet = new Set(nrSymptoms || []);
+    document.querySelectorAll('.pt-symptom-row').forEach(row => {
+      const sid = row.dataset.sid;
+      let val = 'nr';  // default
+      if (scores && scores[sid] !== undefined && scores[sid] !== null) {
+        val = String(scores[sid]);
+      } else if (nrSet.has(sid)) {
+        val = 'nr';
+      }
+      row.querySelectorAll('.pt-score-btn').forEach(btn => {
+        btn.classList.toggle('pt-score-active', btn.dataset.score === val);
+      });
+    });
+  }
+
+  function renderSymptomRows(containerId, symptoms, category) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    symptoms.forEach(sym => {
+      container.appendChild(buildSymptomRow(sym.id, sym.name, false, null, category));
+    });
+  }
+
+  function renderCustomSymptomRows() {
+    const container = document.getElementById('pt-symptoms-custom');
+    container.innerHTML = '';
+    const obs = getObs(activeProfileId, entryDate);
+    const nrSet = new Set(obs && obs.nrSymptoms ? obs.nrSymptoms : []);
+    DB.customSymptoms.forEach(sym => {
+      const row = buildSymptomRow(sym.id, sym.name, true, sym, sym.category || 'custom');
+      if (obs) {
+        let val = 'nr';
+        if (obs.scores && obs.scores[sym.id] !== undefined && obs.scores[sym.id] !== null) {
+          val = String(obs.scores[sym.id]);
+        } else if (nrSet.has(sym.id)) {
+          val = 'nr';
+        }
+        row.querySelectorAll('.pt-score-btn').forEach(btn => {
+          btn.classList.toggle('pt-score-active', btn.dataset.score === val);
+        });
+      }
+      container.appendChild(row);
+    });
+  }
+
+  function buildSymptomRow(id, name, isCustom, symObj, category) {
+    const row = document.createElement('div');
+    row.className = 'pt-symptom-row';
+    row.dataset.sid = id;
+    row.setAttribute('role','radiogroup');
+    row.setAttribute('aria-label', name);
+
+    const scores = [
+      { v:'nr', label:'NR', title:'Not recorded' },
+      { v:'0',  label:'0',  title:'Not observed'   },
+      { v:'1',  label:'1',  title:'Mild'            },
+      { v:'2',  label:'2',  title:'Moderate'        },
+      { v:'3',  label:'3',  title:'Significant'     },
+    ];
+
+    let btns = '';
+    scores.forEach(sc => {
+      btns += `<button type="button" class="pt-score-btn pt-score-btn-${sc.v}" data-score="${sc.v}" data-sid="${id}" aria-label="${escHtml(name)} — ${sc.title}" title="${sc.title}">${sc.label}</button>`;
+    });
+
+    let customControls = '';
+    if (isCustom && symObj) {
+      customControls = `<div class="pt-custom-sym-actions">
+        <button class="pt-icon-btn" data-csym-edit="${id}" title="Edit symptom" aria-label="Edit ${escHtml(name)}"><i class="fas fa-pen"></i></button>
+        <button class="pt-icon-btn pt-icon-btn-danger" data-csym-del="${id}" title="Delete symptom" aria-label="Delete ${escHtml(name)}"><i class="fas fa-times"></i></button>
+      </div>`;
+    }
+
+    row.innerHTML = `
+      <div class="pt-sym-label">${escHtml(name)}${customControls}</div>
+      <div class="pt-score-row" role="group">${btns}</div>
+    `;
+
+    // Wire score buttons AFTER innerHTML is set so the elements exist in the DOM
+    row.querySelectorAll('.pt-score-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        row.querySelectorAll('.pt-score-btn').forEach(b => b.classList.remove('pt-score-active'));
+        btn.classList.add('pt-score-active');
+      });
+    });
+
+    // Custom symptom edit/delete — also wired after innerHTML
+    if (isCustom) {
+      const editBtn = row.querySelector(`[data-csym-edit="${id}"]`);
+      const delBtn  = row.querySelector(`[data-csym-del="${id}"]`);
+      if (editBtn) editBtn.addEventListener('click', () => openEditCustomSymptom(id));
+      if (delBtn)  delBtn.addEventListener('click',  () => deleteCustomSymptom(id));
+    }
+
+    return row;
+  }
+
+  /* ── Custom symptom CRUD ── */
+  document.getElementById('pt-add-custom-symptom-btn').addEventListener('click', () => {
+    editingCustomSymId = null;
+    document.getElementById('pt-custom-symptom-name').value = '';
+    document.getElementById('pt-custom-symptom-category').value = 'custom';
+    document.getElementById('pt-custom-symptom-error').style.display = 'none';
+    document.getElementById('pt-custom-symptom-form').style.display = '';
+    document.getElementById('pt-custom-symptom-name').focus();
+  });
+
+  document.getElementById('pt-cancel-custom-symptom-btn').addEventListener('click', () => {
+    document.getElementById('pt-custom-symptom-form').style.display = 'none';
+    editingCustomSymId = null;
+  });
+
+  document.getElementById('pt-save-custom-symptom-btn').addEventListener('click', () => {
+    const name = document.getElementById('pt-custom-symptom-name').value.trim();
+    const cat  = document.getElementById('pt-custom-symptom-category').value;
+    const errEl = document.getElementById('pt-custom-symptom-error');
+    errEl.style.display = 'none';
+
+    if (!name) { errEl.textContent = 'Please enter a symptom name.'; errEl.style.display = ''; return; }
+    if (name.length < 3) { errEl.textContent = 'Name must be at least 3 characters.'; errEl.style.display = ''; return; }
+
+    // Duplicate check
+    const allNames = [
+      ...SYMPTOMS_INATTENTION.map(s=>s.name.toLowerCase()),
+      ...SYMPTOMS_HYPERACTIVITY.map(s=>s.name.toLowerCase()),
+      ...DB.customSymptoms.filter(s=>s.id!==editingCustomSymId).map(s=>s.name.toLowerCase()),
+    ];
+    if (allNames.includes(name.toLowerCase())) {
+      errEl.textContent = 'A symptom with this name already exists.'; errEl.style.display = ''; return;
+    }
+
+    if (editingCustomSymId) {
+      const idx = DB.customSymptoms.findIndex(s => s.id === editingCustomSymId);
+      if (idx >= 0) DB.customSymptoms[idx] = { ...DB.customSymptoms[idx], name, category: cat };
+    } else {
+      DB.customSymptoms.push({ id: 'csym_'+Date.now(), name, category: cat });
+    }
+    saveData(DB);
+    editingCustomSymId = null;
+    document.getElementById('pt-custom-symptom-form').style.display = 'none';
+    renderCustomSymptomRows();
+  });
+
+  function openEditCustomSymptom(id) {
+    const sym = DB.customSymptoms.find(s => s.id === id);
+    if (!sym) return;
+    editingCustomSymId = id;
+    document.getElementById('pt-custom-symptom-name').value = sym.name;
+    document.getElementById('pt-custom-symptom-category').value = sym.category || 'custom';
+    document.getElementById('pt-custom-symptom-error').style.display = 'none';
+    document.getElementById('pt-custom-symptom-form').style.display = '';
+    document.getElementById('pt-custom-symptom-name').focus();
+  }
+
+  function deleteCustomSymptom(id) {
+    const sym = DB.customSymptoms.find(s => s.id === id);
+    if (!sym) return;
+    if (!confirm(`Remove custom symptom "${sym.name}"? Historical scores will be kept.`)) return;
+    DB.customSymptoms = DB.customSymptoms.filter(s => s.id !== id);
+    saveData(DB);
+    renderCustomSymptomRows();
+  }
+
+  /* ── Collect scores from DOM ── */
+  function collectScores() {
+    const scores    = {};
+    const nrSymptoms = [];
+    document.querySelectorAll('.pt-symptom-row').forEach(row => {
+      const sid    = row.dataset.sid;
+      const active = row.querySelector('.pt-score-btn.pt-score-active');
+      if (!active) return;
+      if (active.dataset.score === 'nr') {
+        nrSymptoms.push(sid);   // explicitly left as Not Recorded
+      } else {
+        scores[sid] = parseInt(active.dataset.score, 10);
+      }
+    });
+    return { scores, nrSymptoms };
+  }
+
+  /* ── Save entry ── */
+  document.getElementById('pt-save-entry-btn').addEventListener('click', () => {
+    if (isFutureDate(entryDate)) return;
+    const { scores, nrSymptoms } = collectScores();
+    const ctx = [];
+    if (document.getElementById('pt-ctx-home').checked)   ctx.push('Home');
+    if (document.getElementById('pt-ctx-school').checked) ctx.push('School');
+    if (document.getElementById('pt-ctx-other').checked)  ctx.push('Other');
+    const obs = {
+      date: entryDate,
+      scores,
+      nrSymptoms,
+      context: ctx,
+      notes:        document.getElementById('pt-obs-notes').value.trim(),
+      achievements: document.getElementById('pt-achievements').value.trim(),
+      savedAt:      new Date().toISOString(),
+    };
+    setObs(activeProfileId, entryDate, obs);
+
+    const msg = document.getElementById('pt-entry-saved-msg');
+    msg.style.display = '';
+    setTimeout(() => { msg.style.display = 'none'; }, 2500);
+  });
+
+  document.getElementById('pt-cancel-entry-btn').addEventListener('click', () => {
+    renderCalendar();
+    showView('pt-view-calendar');
+  });
+  document.getElementById('pt-entry-back-btn').addEventListener('click', () => {
+    renderCalendar();
+    showView('pt-view-calendar');
+  });
+
+  /* ═══════════════════════════════════════════════════
+     VIEW 4 — MONTHLY INSIGHTS
+  ═══════════════════════════════════════════════════ */
+  function renderInsights() {
+    const p = getProfile(activeProfileId);
+    const monthLabel = new Date(calYear, calMonth, 1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    document.getElementById('pt-insights-title').textContent =
+      `${monthLabel} Insights — ${p ? p.name : ''}`;
+
+    // Collect all entries for this month/profile
+    const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+    const prefix = `${calYear}-${String(calMonth+1).padStart(2,'0')}-`;
+    const entries = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = prefix + String(d).padStart(2,'0');
+      const obs = getObs(activeProfileId, iso);
+      if (obs) entries.push({ iso, obs });
+    }
+
+    const empty = document.getElementById('pt-insights-empty');
+    const content = document.getElementById('pt-insights-content');
+
+    if (entries.length === 0) {
+      empty.style.display = ''; content.style.display = 'none';
+      return;
+    }
+    empty.style.display = 'none'; content.style.display = '';
+
+    // Overview stats
+    renderOverviewStats(entries, daysInMonth);
+    // Category bars
+    renderCategoryBars(entries);
+    // Top symptoms
+    renderTopSymptoms(entries);
+    // Chart
+    renderInsightsChart(entries, daysInMonth);
+    // Positive achievements
+    renderAchievements(entries);
+    // Recommendations
+    renderRecommendations(entries);
+  }
+
+  function renderOverviewStats(entries, daysInMonth) {
+    const today = todayISO();
+    const calledDays = daysInMonth; // total days in selected month
+    const recorded   = entries.length;
+    const skipped    = Math.max(0, (calYear < new Date().getFullYear() || calMonth < new Date().getMonth()
+      ? daysInMonth : new Date().getDate()) - recorded);
+    const partial    = entries.filter(e => dateIndicator(activeProfileId, e.iso) === 'partial').length;
+    const complete   = entries.filter(e => dateIndicator(activeProfileId, e.iso) === 'complete').length;
+
+    const stats = [
+      { num: calledDays,  label: 'Days in month',     icon: 'fa-calendar',    color: '#1a56db' },
+      { num: recorded,    label: 'Days recorded',      icon: 'fa-check-circle', color: '#10b981' },
+      { num: complete,    label: 'Complete entries',   icon: 'fa-star',         color: '#7c3aed' },
+      { num: partial,     label: 'Partial entries',    icon: 'fa-adjust',       color: '#f59e0b' },
+    ];
+    const container = document.getElementById('pt-overview-stats');
+    container.innerHTML = '';
+    stats.forEach(s => {
+      const col = document.createElement('div');
+      col.className = 'col-6 col-md-3';
+      col.innerHTML = `
+        <div class="pt-stat-card glass-card text-center">
+          <div class="pt-stat-icon" style="color:${s.color};"><i class="fas ${s.icon}"></i></div>
+          <div class="pt-stat-num" style="color:${s.color};">${s.num}</div>
+          <div class="pt-stat-label">${s.label}</div>
+        </div>`;
+      container.appendChild(col);
+    });
+  }
+
+  function categoryAvg(entries, symptoms) {
+    let total = 0, count = 0;
+    entries.forEach(({obs}) => {
+      symptoms.forEach(sym => {
+        const sc = obs.scores && obs.scores[sym.id];
+        if (sc !== undefined && sc !== null) { total += sc; count++; }
+      });
+    });
+    return count > 0 ? (total / count) : 0;
+  }
+
+  function renderCategoryBars(entries) {
+    const cats = [
+      { label: 'Inattention',      syms: SYMPTOMS_INATTENTION,  color: '#1a56db' },
+      { label: 'Hyperactivity &amp; Impulsivity', syms: SYMPTOMS_HYPERACTIVITY, color: '#7c3aed' },
+    ];
+    const container = document.getElementById('pt-category-bars');
+    container.innerHTML = '';
+    cats.forEach(cat => {
+      const avg = categoryAvg(entries, cat.syms);
+      const pct = Math.round((avg / 3) * 100);
+      container.insertAdjacentHTML('beforeend', `
+        <div class="pt-cat-bar-row mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span style="font-size:0.85rem; font-weight:600;">${cat.label}</span>
+            <span style="font-size:0.82rem; color:var(--text-muted);">avg ${avg.toFixed(1)}/3</span>
+          </div>
+          <div class="pt-bar-bg">
+            <div class="pt-bar-fill" style="width:${pct}%; background:${cat.color};"></div>
+          </div>
+        </div>`);
+    });
+  }
+
+  function renderTopSymptoms(entries) {
+    const all = [...SYMPTOMS_INATTENTION, ...SYMPTOMS_HYPERACTIVITY];
+    // Count days where score > 0 and was recorded
+    const freq = all.map(sym => {
+      let days = 0;
+      entries.forEach(({obs}) => {
+        const sc = obs.scores && obs.scores[sym.id];
+        if (sc !== undefined && sc !== null && sc > 0) days++;
+      });
+      return { name: sym.name, days };
+    }).filter(s => s.days > 0).sort((a,b) => b.days - a.days).slice(0, 7);
+
+    const container = document.getElementById('pt-top-symptoms');
+    if (freq.length === 0) {
+      container.innerHTML = '<p class="pt-muted-note">No symptoms observed with score above 0 this month.</p>';
+      return;
+    }
+    container.innerHTML = '';
+    freq.forEach((s,i) => {
+      const pct = Math.round((s.days / entries.length) * 100);
+      container.insertAdjacentHTML('beforeend', `
+        <div class="pt-top-sym-row">
+          <span class="pt-top-sym-rank">${i+1}</span>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between" style="font-size:0.85rem;">
+              <span>${escHtml(s.name)}</span>
+              <span style="color:var(--text-muted);">${s.days} day${s.days!==1?'s':''} (${pct}%)</span>
+            </div>
+          </div>
+        </div>`);
+    });
+  }
+
+  function renderInsightsChart(entries, daysInMonth) {
+    const canvas = document.getElementById('pt-insights-chart');
+    if (!window.Chart) { document.getElementById('pt-chart-wrap').innerHTML = '<p class="pt-muted-note">Chart unavailable (Chart.js not loaded).</p>'; return; }
+
+    if (ptInsightsChart) { ptInsightsChart.destroy(); ptInsightsChart = null; }
+
+    const allSyms = [...SYMPTOMS_INATTENTION, ...SYMPTOMS_HYPERACTIVITY, ...DB.customSymptoms];
+    const labels = [];
+    const data   = [];
+    const prefix = `${calYear}-${String(calMonth+1).padStart(2,'0')}-`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = prefix + String(d).padStart(2,'0');
+      const obs = getObs(activeProfileId, iso);
+      labels.push(String(d));
+      if (!obs || !obs.scores) { data.push(0); continue; }
+      const count = allSyms.filter(s => obs.scores[s.id] !== undefined && obs.scores[s.id] !== null).length;
+      data.push(count);
+    }
+
+    ptInsightsChart = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Symptoms recorded',
+          data,
+          backgroundColor: data.map(v => v > 0 ? 'rgba(26,86,219,0.7)' : 'rgba(100,116,139,0.2)'),
+          borderRadius: 6,
+          borderSkipped: false,
+          maxBarThickness: 32,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => `${ctx.parsed.y} symptom${ctx.parsed.y!==1?'s':''} recorded` } }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1, font:{size:11} }, title:{display:true,text:'Symptoms recorded',font:{size:11},color:'#64748b'} },
+          x: { ticks: { font:{size:10} }, title:{display:true,text:'Day of month',font:{size:11},color:'#64748b'} }
+        }
+      }
+    });
+  }
+
+  function renderAchievements(entries) {
+    const list   = document.getElementById('pt-achievements-list');
+    const empty  = document.getElementById('pt-achievements-empty');
+    list.innerHTML = '';
+    const all = entries.filter(e => e.obs.achievements && e.obs.achievements.trim());
+    if (all.length === 0) { list.style.display='none'; empty.style.display=''; return; }
+    list.style.display=''; empty.style.display='none';
+    all.forEach(e => {
+      list.insertAdjacentHTML('beforeend',
+        `<li class="pt-achieve-item"><span class="pt-achieve-date">${formatDateShort(e.iso)}</span> ${escHtml(e.obs.achievements)}</li>`);
+    });
+  }
+
+  function renderRecommendations(entries) {
+    // Find predominant category
+    const inattScore = categoryAvg(entries, SYMPTOMS_INATTENTION);
+    const hyperScore = categoryAvg(entries, SYMPTOMS_HYPERACTIVITY);
+    let cat = 'inattention';
+    if (hyperScore > inattScore) cat = 'hyperactivity';
+
+    const list = document.getElementById('pt-recommendations-list');
+    list.innerHTML = '';
+    (RECS[cat] || RECS.inattention).forEach(r => {
+      list.insertAdjacentHTML('beforeend', `<li class="pt-rec-item"><i class="fas fa-check-circle me-2" style="color:#10b981;"></i>${escHtml(r)}</li>`);
+    });
+  }
+
+  document.getElementById('pt-insights-back-btn').addEventListener('click', () => {
+    if (ptInsightsChart) { ptInsightsChart.destroy(); ptInsightsChart = null; }
+    renderCalendar();
+    showView('pt-view-calendar');
+  });
+
+  /* ═══════════════════════════════════════════════════
+     INIT
+  ═══════════════════════════════════════════════════ */
+  function init() {
+    renderProfiles();
+    // Auto-select last-used profile if only one exists or resume from last state
+    if (DB.profiles.length > 0) {
+      activeProfileId = DB.profiles[0].id;
+      calYear  = new Date().getFullYear();
+      calMonth = new Date().getMonth();
+      renderCalendar();
+      showView('pt-view-calendar');
+    } else {
+      showView('pt-view-profiles');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  </script>
+</body>
+</html>

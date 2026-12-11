@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How We Built the ADHD Daily Progress Tracker — AI-DLC Development Journey. CBSE Science Exhibition 2026-27.">
+  <meta name="theme-color" content="#1a56db">
+  <title>Development Journey | ADHD Awareness — CBSE Science Exhibition 2026-27</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+  <style>
+    /* ── Journey page styles ── */
+    .dj-hero {
+      background: linear-gradient(135deg, #1341b0 0%, #7c3aed 60%, #0d9488 100%);
+      padding: 4rem 0 5rem; position: relative; overflow: hidden;
+    }
+    .dj-hero::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+      height: 60px; background: linear-gradient(to bottom, transparent, var(--bg));
+      pointer-events: none;
+    }
+    .dj-hero-content { position: relative; z-index: 2; color: #fff; text-align: center; }
+    .dj-hero-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.92); border-radius: 50px;
+      padding: 0.35rem 1.1rem; font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1.2rem;
+    }
+    .dj-hero h1 {
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem); font-weight: 800;
+      margin-bottom: 0.75rem; line-height: 1.2;
+    }
+    .dj-hero p { font-size: 1rem; opacity: 0.88; max-width: 600px; margin: 0 auto; line-height: 1.65; }
+
+    /* ── Timeline ── */
+    .dj-timeline { position: relative; padding: 2rem 0; }
+    .dj-timeline::before {
+      content: ''; position: absolute; left: 28px; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(to bottom, #1a56db, #7c3aed, #0d9488);
+      border-radius: 3px;
+    }
+    @media (min-width: 768px) {
+      .dj-timeline::before { left: 50%; transform: translateX(-50%); }
+    }
+    .dj-step {
+      position: relative; margin-bottom: 2.5rem;
+      padding-left: 70px;
+    }
+    @media (min-width: 768px) {
+      .dj-step { padding-left: 0; display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0 1rem; align-items: start; }
+      .dj-step:nth-child(even) .dj-step-content { grid-column: 1; grid-row: 1; text-align: right; }
+      .dj-step:nth-child(even) .dj-step-node  { grid-column: 2; grid-row: 1; }
+      .dj-step:nth-child(even) .dj-step-empty { grid-column: 3; grid-row: 1; }
+      .dj-step:nth-child(odd)  .dj-step-empty   { grid-column: 1; grid-row: 1; }
+      .dj-step:nth-child(odd)  .dj-step-node    { grid-column: 2; grid-row: 1; }
+      .dj-step:nth-child(odd)  .dj-step-content { grid-column: 3; grid-row: 1; }
+    }
+    .dj-step-node {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; color: #fff; z-index: 1; position: relative;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      /* mobile: absolute on the left line */
+      position: absolute; left: 6px; top: 0;
+    }
+    @media (min-width: 768px) {
+      .dj-step-node { position: static; margin: 0 auto; }
+    }
+    .dj-step-content { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 1.4rem 1.5rem; box-shadow: var(--shadow); }
+    .dj-step-empty   { /* spacer on desktop */ }
+
+    .dj-phase-label {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.2rem 0.75rem; border-radius: 50px; display: inline-block; margin-bottom: 0.5rem;
+    }
+    .dj-step-title { font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 0.4rem; }
+    .dj-step-desc  { font-size: 0.85rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 0; }
+
+    /* Phase colours */
+    .phase-ideation    { background: rgba(26,86,219,0.12);  color: #1a56db; }
+    .phase-inception   { background: rgba(124,58,237,0.12); color: #7c3aed; }
+    .phase-construction{ background: rgba(13,148,136,0.12); color: #0d9488; }
+    .node-ideation     { background: linear-gradient(135deg,#1a56db,#4f83ee); }
+    .node-inception    { background: linear-gradient(135deg,#7c3aed,#a855f7); }
+    .node-construction { background: linear-gradient(135deg,#0d9488,#06b6d4); }
+
+    /* ── Q&A accordion ── */
+    .dj-qa-stage-label {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--primary); background: rgba(var(--primary-rgb),0.1);
+      border-radius: 50px; padding: 0.2rem 0.75rem; display: inline-block; margin-bottom: 1rem;
+    }
+    .dj-qa-item { margin-bottom: 0.6rem; }
+    .dj-qa-q {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm); padding: 0.85rem 1.1rem;
+      cursor: pointer; transition: var(--transition);
+      display: flex; align-items: flex-start; gap: 0.75rem;
+    }
+    .dj-qa-q:hover { border-color: var(--primary); }
+    .dj-qa-q.open  { border-color: var(--primary); border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
+    .dj-qa-num {
+      flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--cause-purple));
+      color: #fff; font-size: 0.72rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .dj-qa-q-text { font-size: 0.88rem; font-weight: 600; color: var(--text); flex: 1; line-height: 1.5; }
+    .dj-qa-chevron { font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; transition: transform 0.25s; flex-shrink: 0; }
+    .dj-qa-q.open .dj-qa-chevron { transform: rotate(180deg); }
+    .dj-qa-answer {
+      display: none; background: rgba(var(--primary-rgb),0.04);
+      border: 1px solid var(--primary); border-top: none;
+      border-bottom-left-radius: var(--radius-sm); border-bottom-right-radius: var(--radius-sm);
+      padding: 0.85rem 1.1rem 0.85rem 2.3rem;
+    }
+    .dj-qa-answer.open { display: block; }
+    .dj-qa-answer-label {
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #059669; margin-bottom: 0.4rem;
+    }
+    .dj-qa-answer-text { font-size: 0.85rem; color: var(--text); line-height: 1.6; }
+    .dj-qa-answer-options { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+    .dj-qa-answer-options li {
+      font-size: 0.82rem; color: var(--text-muted); padding: 0.25rem 0;
+      display: flex; align-items: flex-start; gap: 0.5rem;
+    }
+    .dj-qa-answer-options li.chosen { color: var(--text); font-weight: 600; }
+    .dj-qa-answer-options li .opt-tick { color: #059669; flex-shrink: 0; }
+    .dj-qa-answer-options li .opt-dash { color: #94a3b8; flex-shrink: 0; }
+
+    /* ── Decisions table ── */
+    .dj-decisions-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .dj-decisions-table th {
+      background: rgba(var(--primary-rgb),0.08); color: var(--primary);
+      font-weight: 700; padding: 0.65rem 1rem; text-align: left;
+      border-bottom: 2px solid rgba(var(--primary-rgb),0.2);
+    }
+    .dj-decisions-table td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--glass-border); vertical-align: top; }
+    .dj-decisions-table tr:last-child td { border-bottom: none; }
+    .dj-decisions-table tr:hover td { background: rgba(var(--primary-rgb),0.03); }
+    .dj-decisions-table .col-decision { font-weight: 600; color: var(--text); }
+    .dj-decisions-table .col-why      { color: var(--text-muted); }
+    .dj-decisions-table .col-impact   { color: var(--text); }
+
+    /* ── Wireframe preview ── */
+    .dj-wireframe-block {
+      background: var(--bg-alt); border: 1.5px solid var(--glass-border);
+      border-radius: var(--radius-sm); padding: 1.1rem 1.25rem;
+      font-family: 'Courier New', monospace; font-size: 0.75rem;
+      color: var(--text-muted); white-space: pre; overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    /* ── Insight cards ── */
+    .dj-insight {
+      background: linear-gradient(135deg, rgba(var(--primary-rgb),0.06), rgba(13,148,136,0.06));
+      border: 1.5px solid rgba(var(--primary-rgb),0.2);
+      border-radius: var(--radius-sm); padding: 1rem 1.2rem;
+      font-size: 0.85rem; color: var(--text); line-height: 1.65;
+    }
+    .dj-insight-icon { font-size: 1.3rem; margin-bottom: 0.4rem; display: block; }
+
+    /* ── Constraints grid ── */
+    .dj-constraint-pill {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      background: var(--card-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm); padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+    }
+    .dj-constraint-id {
+      flex-shrink: 0; font-size: 0.7rem; font-weight: 800;
+      background: rgba(var(--primary-rgb),0.1); color: var(--primary);
+      border-radius: 6px; padding: 0.1rem 0.5rem; margin-top: 1px;
+    }
+
+    /* ── Feature breakdown ── */
+    .dj-feature-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); padding: 1.4rem;
+      box-shadow: var(--shadow); height: 100%;
+    }
+    .dj-feature-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+    .dj-feature-title { font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-bottom: 0.4rem; }
+    .dj-feature-list { list-style: none; padding: 0; margin: 0; }
+    .dj-feature-list li {
+      font-size: 0.82rem; color: var(--text-muted); padding: 0.2rem 0;
+      display: flex; gap: 0.4rem; align-items: flex-start;
+    }
+    .dj-feature-list li::before { content: '→'; color: var(--primary); flex-shrink: 0; font-weight: 700; }
+
+    /* ── Sections ── */
+    .dj-section { padding: 3.5rem 0; }
+    .dj-section.alt { background: var(--bg-alt); }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="awareness-ribbon" role="banner">
+    <span class="ribbon-icon">🎗️</span>
+    <strong>ADHD Awareness</strong> — Early identification and structured routines can transform a child's life.
+    <span class="ribbon-icon">🧠</span>
+    <span class="d-none d-sm-inline">This tool is for educational awareness only — not a clinical diagnosis.</span>
+  </div>
+
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand" href="index.html" aria-label="ADHD Awareness Home">
+        <span class="brand-emoji">🧠</span>
+        <span>ADHD Awareness</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="index.html"><i class="fas fa-home me-1"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html"><i class="fas fa-book-open me-1"></i>About ADHD</a></li>
+          <li class="nav-item"><a class="nav-link" href="brain-models.html"><i class="fas fa-brain me-1"></i>Brain Models</a></li>
+          <li class="nav-item"><a class="nav-link" href="assessment.html"><i class="fas fa-clipboard-check me-1"></i>Assessment</a></li>
+          <li class="nav-item"><a class="nav-link" href="morning-routine-tracker.html"><i class="fas fa-list-check me-1"></i>Morning Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="focus-smartwatch.html"><i class="fas fa-clock me-1"></i>Focus Smartwatch</a></li>
+          <li class="nav-item"><a class="nav-link" href="smart-bag-assistant.html"><i class="fas fa-bag-shopping me-1"></i>Smart Bag</a></li>
+          <li class="nav-item"><a class="nav-link" href="sitting-challenge.html"><i class="fas fa-chair me-1"></i>Sitting Challenge</a></li>
+          <li class="nav-item"><a class="nav-link" href="progress-tracker.html"><i class="fas fa-chart-line me-1"></i>Progress Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="statistics.html"><i class="fas fa-chart-bar me-1"></i>Statistics</a></li>
+          <li class="nav-item"><a class="nav-link" href="references.html"><i class="fas fa-book me-1"></i>References</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- ── HERO ── -->
+    <section class="dj-hero" aria-label="Development Journey">
+      <div class="container">
+        <div class="dj-hero-content" data-aos="fade-up">
+          <div class="dj-hero-badge"><i class="fas fa-robot me-1"></i> AI-Assisted Development</div>
+          <h1>How We Built the<br><span style="color:#a5f3fc;">ADHD Daily Progress Tracker</span></h1>
+          <p class="mt-3">A behind-the-scenes look at how AI-DLC — an AI-Driven Development Life Cycle tool — helped us turn an idea into a fully working feature, by asking the right questions at every step.</p>
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            <span class="dj-hero-badge"><i class="fas fa-comments me-1"></i> 19 Structured Questions</span>
+            <span class="dj-hero-badge"><i class="fas fa-layer-group me-1"></i> 3 Phases</span>
+            <span class="dj-hero-badge"><i class="fas fa-check-double me-1"></i> 6 Completed Stages</span>
+            <span class="dj-hero-badge"><i class="fas fa-code me-1"></i> Vanilla HTML / CSS / JS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── WHAT IS AI-DLC ── -->
+    <section class="dj-section" aria-label="What is AI-DLC">
+      <div class="container" style="max-width:860px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-robot me-1"></i> The Tool</span>
+          <h2 class="section-title">What is AI-DLC?</h2>
+        </div>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="40">
+          AI-DLC is an AI-Driven Development Life Cycle assistant. Instead of jumping straight into writing code, it walks a developer through a structured process — asking questions, making decisions visible, and producing written records of every choice.
+        </p>
+        <div class="row g-4 mt-1">
+          <div class="col-md-4" data-aos="fade-up" data-aos-delay="60">
+            <div class="dj-insight">
+              <span class="dj-insight-icon">💬</span>
+              <strong>Asks before it builds.</strong> AI-DLC does not assume what you want. It asks structured questions and records your answers before writing a single line of code.
+            </div>
+          </div>
+          <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="dj-insight">
+              <span class="dj-insight-icon">📋</span>
+              <strong>Leaves a paper trail.</strong> Every question, answer, design decision, constraint, and wireframe is saved as a file you can read and show to anyone.
+            </div>
+          </div>
+          <div class="col-md-4" data-aos="fade-up" data-aos-delay="140">
+            <div class="dj-insight">
+              <span class="dj-insight-icon">🔒</span>
+              <strong>Nothing moves without approval.</strong> At the end of each phase, AI-DLC presents a summary and waits for the developer to say "looks correct" before proceeding.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DEVELOPMENT TIMELINE ── -->
+    <section class="dj-section alt" aria-label="Development Phases">
+      <div class="container" style="max-width:900px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-road me-1"></i> The Journey</span>
+          <h2 class="section-title">Development Phases</h2>
+          <p class="section-subtitle">Six stages completed across the Ideation phase, producing seven written artefacts before any code was written.</p>
+        </div>
+
+        <div class="dj-timeline mt-4">
+
+          <div class="dj-step" data-aos="fade-up">
+            <div class="dj-step-node node-ideation"><i class="fas fa-lightbulb"></i></div>
+            <div class="dj-step-empty"></div>
+            <div class="dj-step-content">
+              <span class="dj-phase-label phase-ideation">Stage 1 — Intent Capture</span>
+              <div class="dj-step-title">What do we actually want to build?</div>
+              <p class="dj-step-desc">AI-DLC read the initial project description and produced 7 clarifying questions covering the goal, the user, success metrics, the scope boundary, the disclaimer, the navigation position, and the approval process. We answered each one, and AI-DLC turned those answers into a formal <em>Intent Statement</em> and <em>Stakeholder Map</em>.</p>
+            </div>
+          </div>
+
+          <div class="dj-step" data-aos="fade-up" data-aos-delay="60">
+            <div class="dj-step-empty"></div>
+            <div class="dj-step-node node-ideation"><i class="fas fa-search"></i></div>
+            <div class="dj-step-content">
+              <span class="dj-phase-label phase-ideation">Stage 2 — Feasibility</span>
+              <div class="dj-step-title">Can we actually build this?</div>
+              <p class="dj-step-desc">3 technical questions checked storage limits, browser compatibility, and the blast-radius constraint. AI-DLC estimated localStorage usage at ~75 KB/month — well within browser limits — and confirmed the existing CDN libraries (Bootstrap, Chart.js) could be reused with no new dependencies.</p>
+            </div>
+          </div>
+
+          <div class="dj-step" data-aos="fade-up" data-aos-delay="80">
+            <div class="dj-step-node node-ideation"><i class="fas fa-ruler-combined"></i></div>
+            <div class="dj-step-empty"></div>
+            <div class="dj-step-content">
+              <span class="dj-phase-label phase-ideation">Stage 3 — Scope Definition</span>
+              <div class="dj-step-title">What is in and what is out?</div>
+              <p class="dj-step-desc">4 questions pinned the exact feature boundary. We decided: core loop only (profiles + calendar + daily entry + monthly insights). JSON export, CSV, and printable reports were formally deferred to a future version. The build order was set as foundation → UI → analytics.</p>
+            </div>
+          </div>
+
+          <div class="dj-step" data-aos="fade-up" data-aos-delay="100">
+            <div class="dj-step-empty"></div>
+            <div class="dj-step-node node-ideation"><i class="fas fa-users"></i></div>
+            <div class="dj-step-content">
+              <span class="dj-phase-label phase-ideation">Stage 4 — Team Formation</span>
+              <div class="dj-step-title">Who does what?</div>
+              <p class="dj-step-desc">For this solo student project, AI-DLC confirmed A Sri Nidhi as sole developer and decision-maker, with the BRS document as the authoritative requirements reference. No approval chain was required.</p>
+            </div>
+          </div>
+
+          <div class="dj-step" data-aos="fade-up" data-aos-delay="120">
+            <div class="dj-step-node node-ideation"><i class="fas fa-pencil-ruler"></i></div>
+            <div class="dj-step-empty"></div>
+            <div class="dj-step-content">
+              <span class="dj-phase-label phase-ideation">Stage 5 — Rough Mockups</span>
+              <div class="dj-step-title">What does it look like?</div>
+              <p class="dj-step-desc">4 design questions settled the view structure (4 CSS-toggled views on one page), the design system (exact match to existing site — Poppins, #1a56db blue, glass cards), device support (desktop-first + mobile responsive), and accessibility intent (WCAG 2.1 AA). AI-DLC then produced ASCII wireframes for all four views and a full user-flow diagram.</p>
+            </div>
+          </div>
+
+          <div class="dj-step" data-aos="fade-up" data-aos-delay="140">
+            <div class="dj-step-empty"></div>
+            <div class="dj-step-node node-ideation"><i class="fas fa-check-double"></i></div>
+            <div class="dj-step-content">
+              <span class="dj-phase-label phase-ideation">Stage 6 — Product Review</span>
+              <div class="dj-step-title">Is the design ready to build?</div>
+              <p class="dj-step-desc">An independent AI reviewer checked the Intent Statement for completeness and found no blocking issues. Four advisory notes were raised (citation traceability, an inferred claim, a success-metric edge case, and the blast-radius constraint wording). The review verdict was <strong style="color:#059669;">READY</strong> — cleared to proceed to implementation.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── THE 19 QUESTIONS ── -->
+    <section class="dj-section" aria-label="Questions and Answers">
+      <div class="container" style="max-width:860px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-comments me-1"></i> The Dialogue</span>
+          <h2 class="section-title">The 19 Questions AI-DLC Asked</h2>
+          <p class="section-subtitle">Every question is shown with the options offered and the answer we chose. Click any question to see the detail.</p>
+        </div>
+
+        <!-- INTENT CAPTURE -->
+        <div class="glass-card mb-4" data-aos="fade-up" data-aos-delay="40">
+          <div class="dj-qa-stage-label"><i class="fas fa-lightbulb me-1"></i> Stage 1 — Intent Capture &nbsp;·&nbsp; 7 questions</div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">1</div>
+              <div class="dj-qa-q-text">What is the primary goal of this tracker?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Give parents a consistent daily habit of recording behavioural observations</li>
+                <li class="chosen"><span class="opt-tick">✓</span> B. Help parents spot which symptom categories are most prominent over a month</li>
+                <li><span class="opt-dash">–</span> C. Replace the need to consult a professional</li>
+                <li><span class="opt-dash">–</span> D. Serve as a school-to-home communication tool</li>
+                <li><span class="opt-dash">–</span> E. Provide a research data-collection tool</li>
+              </ul>
+              <div class="dj-qa-answer-text mt-2"><strong>Why both A and B:</strong> The daily habit (A) is the input; spotting monthly patterns (B) is the payoff. Neither alone delivers the full value.</div>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">2</div>
+              <div class="dj-qa-q-text">Who is the primary user, and what is their context?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. A single parent using their own device — no sharing, no teacher access in this version</li>
+                <li><span class="opt-dash">–</span> B. A parent who sometimes lets a teacher also fill in observations</li>
+                <li><span class="opt-dash">–</span> C. Multiple family members wanting separate login views</li>
+                <li><span class="opt-dash">–</span> D. A teacher maintaining records for several children</li>
+              </ul>
+              <div class="dj-qa-answer-text mt-2"><strong>Impact:</strong> This ruled out authentication, shared sessions, and cloud sync — keeping the entire implementation in browser localStorage.</div>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">3</div>
+              <div class="dj-qa-q-text">How will we measure success?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. End-to-end working tool — record observations, save, view monthly summary — with no bugs or data loss</li>
+                <li class="chosen"><span class="opt-tick">✓</span> B. Monthly insights dashboard surfaces at least one actionable recommendation</li>
+                <li><span class="opt-dash">–</span> C. Parents return at least 20 days per month on average</li>
+                <li><span class="opt-dash">–</span> D. Successful CSV/JSON export usable by a professional</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">4</div>
+              <div class="dj-qa-q-text">What is the scope boundary for Version 1?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li><span class="opt-dash">–</span> A. Everything in the BRS including JSON/CSV/print (all 23 items)</li>
+                <li class="chosen"><span class="opt-tick">✓</span> B. Core loop only — profile + calendar + daily entry + monthly insights. Defer JSON, CSV, and print</li>
+                <li><span class="opt-dash">–</span> C. Core loop plus JSON/CSV but not print</li>
+                <li><span class="opt-dash">–</span> D. Core loop plus printable reports but not JSON/CSV</li>
+              </ul>
+              <div class="dj-qa-answer-text mt-2"><strong>Impact:</strong> This was the single most important scoping decision. It kept the project deliverable before the exhibition without cutting any core functionality.</div>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">5</div>
+              <div class="dj-qa-q-text">How should the educational disclaimer be shown?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Reuse the existing site-wide awareness ribbon — no additional disclaimer needed on this page</li>
+                <li><span class="opt-dash">–</span> B. Ribbon plus a prominent card inside the page content</li>
+                <li><span class="opt-dash">–</span> D. Modal overlay on first visit only</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">6</div>
+              <div class="dj-qa-q-text">Where in the navbar should the new link appear?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. After "Sitting Challenge" and before "Statistics" — between the tool modules and the data/reference pages</li>
+                <li><span class="opt-dash">–</span> B. As the last item (after References)</li>
+                <li><span class="opt-dash">–</span> C. As the first item after Home</li>
+                <li><span class="opt-dash">–</span> D. After Morning Tracker</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">7</div>
+              <div class="dj-qa-q-text">Who has decision authority over the scope and content?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li><span class="opt-dash">–</span> A. A Sri Nidhi is sole decision-maker with no other approvals</li>
+                <li><span class="opt-dash">–</span> D. The CBSE judging panel criteria define success</li>
+                <li class="chosen"><span class="opt-tick">✓</span> E. No formal approval process — the BRS document is the authoritative scope reference</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- FEASIBILITY -->
+        <div class="glass-card mb-4" data-aos="fade-up" data-aos-delay="60">
+          <div class="dj-qa-stage-label"><i class="fas fa-search me-1"></i> Stage 2 — Feasibility &nbsp;·&nbsp; 3 questions</div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">8</div>
+              <div class="dj-qa-q-text">Is browser localStorage large enough to store months of daily observations?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <div class="dj-qa-answer-text">AI-DLC calculated: 1 child × 30 days × 25 symptoms × ~100 bytes ≈ 75 KB per month. Browser localStorage allows 5–10 MB. We chose <strong>A — not a risk</strong>, so no quota warnings or retention limits were needed.</div>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">9</div>
+              <div class="dj-qa-q-text">Which browsers must the tracker work on?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Any modern browser — Chrome 80+, Firefox 75+, Safari 13.1+, Edge 80+. Only localStorage and standard DOM APIs needed.</li>
+                <li><span class="opt-dash">–</span> B. Chrome and Edge only</li>
+                <li><span class="opt-dash">–</span> C. Chrome only</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">10</div>
+              <div class="dj-qa-q-text">How much can we change in existing files?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li><span class="opt-dash">–</span> A. Add one nav &lt;li&gt; to 10 pages + create progress-tracker.html — that is all</li>
+                <li class="chosen"><span class="opt-tick">✓</span> B. Same as A, but css/styles.css may also receive new classes appended to it (no existing rules changed)</li>
+              </ul>
+              <div class="dj-qa-answer-text mt-2"><strong>Result:</strong> All new CSS uses the <code>.pt-</code> prefix to avoid any collision with existing styles.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCOPE DEFINITION -->
+        <div class="glass-card mb-4" data-aos="fade-up" data-aos-delay="80">
+          <div class="dj-qa-stage-label"><i class="fas fa-ruler-combined me-1"></i> Stage 3 — Scope Definition &nbsp;·&nbsp; 4 questions</div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">11</div>
+              <div class="dj-qa-q-text">What is the minimum set of capabilities that delivers real value?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Child profile management + monthly calendar + daily observation entry + monthly insights dashboard</li>
+                <li><span class="opt-dash">–</span> B. Daily entry only (no profile, no calendar, no dashboard)</li>
+                <li><span class="opt-dash">–</span> D. All 23 BRS items in one release</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">12</div>
+              <div class="dj-qa-q-text">Which capabilities are Must Have vs Nice to Have?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li><span class="opt-dash">–</span> A. Profile + calendar + entry + insights</li>
+                <li class="chosen"><span class="opt-tick">✓</span> B. All of A plus custom symptom management (add your own symptom names)</li>
+                <li><span class="opt-dash">–</span> C. All of A+B plus month-to-month comparison</li>
+              </ul>
+              <div class="dj-qa-answer-text mt-2"><strong>Impact:</strong> Custom symptoms were confirmed as Must Have — parents may observe behaviours specific to their child not covered by the 21 predefined symptoms.</div>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">13</div>
+              <div class="dj-qa-q-text">In what order should we build things?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Foundation first (data model + storage) → then UI (calendar + entry form) → then analytics (insights dashboard)</li>
+                <li><span class="opt-dash">–</span> B. Daily entry first (most user-visible)</li>
+                <li><span class="opt-dash">–</span> C. Calendar first (most complex)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">14</div>
+              <div class="dj-qa-q-text">Are there hard deadlines tied to specific capabilities?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. No hard deadlines — the exhibition is a soft target; all version 1 scope must be ready before it</li>
+                <li><span class="opt-dash">–</span> B. Nav item and page shell must exist first, even if features are incomplete</li>
+                <li><span class="opt-dash">–</span> C. Monthly insights must be polished first (the exhibition showpiece)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROUGH MOCKUPS -->
+        <div class="glass-card mb-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="dj-qa-stage-label"><i class="fas fa-pencil-ruler me-1"></i> Stage 5 — Rough Mockups &nbsp;·&nbsp; 4 questions</div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">15</div>
+              <div class="dj-qa-q-text">How should the views be structured — separate pages or one page?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Four views on one page, shown/hidden with CSS display toggling (the same SPA pattern used by the sitting challenge and assessment pages)</li>
+                <li><span class="opt-dash">–</span> B. Separate HTML pages for each view</li>
+                <li><span class="opt-dash">–</span> C. A single scrolling page with all views stacked</li>
+                <li><span class="opt-dash">–</span> D. Modal overlays</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">16</div>
+              <div class="dj-qa-q-text">Which design system should this page follow?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Exact match to the existing site: Poppins font, <code>#1a56db</code> blue, glass cards with backdrop-filter blur, Bootstrap 5.3.3 grid, AOS animations, awareness ribbon, shared navbar</li>
+                <li><span class="opt-dash">–</span> B. Fresh visual identity separate from the existing site</li>
+              </ul>
+              <div class="dj-qa-answer-text mt-2"><strong>Impact:</strong> The tracker looks and feels native to the site. A visitor cannot tell it was added later.</div>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">17</div>
+              <div class="dj-qa-q-text">Desktop-first or mobile-first?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <ul class="dj-qa-answer-options">
+                <li class="chosen"><span class="opt-tick">✓</span> A. Desktop-first with full mobile responsiveness — consistent with the existing site</li>
+                <li><span class="opt-dash">–</span> B. Mobile-first</li>
+                <li><span class="opt-dash">–</span> C. Desktop only</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dj-qa-item">
+            <div class="dj-qa-q" onclick="toggleQA(this)">
+              <div class="dj-qa-num">18–19</div>
+              <div class="dj-qa-q-text">What accessibility level is required, and was the final design summary correct?</div>
+              <i class="fas fa-chevron-down dj-qa-chevron"></i>
+            </div>
+            <div class="dj-qa-answer">
+              <div class="dj-qa-answer-label">✓ Our answer</div>
+              <div class="dj-qa-answer-text"><strong>Q18 — Accessibility:</strong> WCAG 2.1 AA intent — skip links, ARIA roles (<code>role="grid"</code> for the calendar, <code>role="radiogroup"</code> for each symptom row), keyboard-navigable, sufficient contrast, focus-visible outlines.<br><br><strong>Q19 — Summary confirmation:</strong> AI-DLC presented a consolidated summary of all answers and asked "Does this look correct?" We confirmed <em>Looks correct</em> — the design phase was locked.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── KEY DECISIONS ── -->
+    <section class="dj-section alt" aria-label="Key Decisions">
+      <div class="container" style="max-width:900px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-gavel me-1"></i> Decisions</span>
+          <h2 class="section-title">Key Decisions Made</h2>
+          <p class="section-subtitle">The choices that shaped the final feature.</p>
+        </div>
+        <div class="glass-card mt-3" data-aos="fade-up" data-aos-delay="40">
+          <div class="table-responsive">
+            <table class="dj-decisions-table">
+              <thead>
+                <tr>
+                  <th style="width:28%;">Decision</th>
+                  <th style="width:38%;">Why we chose it</th>
+                  <th style="width:34%;">What it meant in the code</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-decision">Core loop only — no JSON/CSV export in v1</td>
+                  <td class="col-why">Keeps the scope deliverable before the exhibition without cutting core value</td>
+                  <td class="col-impact">The save handler writes to localStorage only; no export button exists yet</td>
+                </tr>
+                <tr>
+                  <td class="col-decision">Single-page, four CSS-toggled views</td>
+                  <td class="col-why">Matches the pattern used by sitting-challenge.html and assessment.html — no new routing needed</td>
+                  <td class="col-impact"><code>showView(id)</code> toggles <code>display</code> on the four <code>.pt-view</code> sections</td>
+                </tr>
+                <tr>
+                  <td class="col-decision">localStorage key: <code>adhdSymptomTrackerData</code></td>
+                  <td class="col-why">Namespaced to avoid collisions with existing keys (<code>taskTrackerData</code>, <code>smartaware_*</code>)</td>
+                  <td class="col-impact">All reads/writes go through one <code>loadData()</code> / <code>saveData()</code> pair</td>
+                </tr>
+                <tr>
+                  <td class="col-decision">All new CSS uses <code>.pt-</code> prefix</td>
+                  <td class="col-why">Blast-radius constraint TC-06 — no existing CSS rules may be changed</td>
+                  <td class="col-impact">~300 lines appended to the end of <code>css/styles.css</code>; nothing above the append line was touched</td>
+                </tr>
+                <tr>
+                  <td class="col-decision">NR (Not Recorded) is stored in a separate <code>nrSymptoms[]</code> array</td>
+                  <td class="col-why">NR must count as "answered" for the calendar dot indicator, but must not be treated as a numeric score in the insights dashboard</td>
+                  <td class="col-impact">The dot indicator checks both <code>scores</code> and <code>nrSymptoms</code>; analytics only compute averages over numeric scores</td>
+                </tr>
+                <tr>
+                  <td class="col-decision">Calendar dot: 🟢 = any numeric score saved, 🟡 = entry saved but all NR, ⚪ = no entry</td>
+                  <td class="col-why">Reflects whether the parent has actually assessed symptoms vs. simply opened and saved without scoring anything</td>
+                  <td class="col-impact"><code>dateIndicator()</code> checks <code>answered</code> count against <code>all.length</code> (21 predefined symptoms)</td>
+                </tr>
+                <tr>
+                  <td class="col-decision">Practical recommendations matched to the predominant symptom category</td>
+                  <td class="col-why">The insights dashboard must surface at least one actionable recommendation (success metric B)</td>
+                  <td class="col-impact"><code>RECS</code> object holds 5 suggestions per category; the category with the higher average score wins</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TECHNICAL CONSTRAINTS ── -->
+    <section class="dj-section" aria-label="Technical Constraints">
+      <div class="container" style="max-width:860px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-shield-alt me-1"></i> Constraints</span>
+          <h2 class="section-title">What We Were Not Allowed to Do</h2>
+          <p class="section-subtitle">AI-DLC captured these as formal constraints during the Feasibility stage. Every one was respected.</p>
+        </div>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="40">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-01</span>
+              <span>Vanilla HTML/CSS/JS only — no React, Vue, Angular, or build tools</span>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="60">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-02</span>
+              <span>All data in browser localStorage only — no backend, no cloud, no API calls</span>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="80">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-03</span>
+              <span>Must not overwrite existing localStorage keys: <code>taskTrackerData</code>, <code>smartaware_*</code></span>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-04</span>
+              <span>Must work in Chrome 80+, Firefox 75+, Safari 13.1+, Edge 80+</span>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="120">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-05</span>
+              <span>Reuse CDN libraries already loaded: Bootstrap 5.3.3, Chart.js 4.4.3, Font Awesome 6.5.1 — no new CDN dependencies</span>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="140">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-06</span>
+              <span>New CSS appended to <code>css/styles.css</code> using <code>.pt-</code> prefix only — no existing rules removed or changed</span>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="160">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-07</span>
+              <span>No existing HTML page modified beyond adding one <code>&lt;li&gt;</code> navigation item</span>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="180">
+            <div class="dj-constraint-pill">
+              <span class="dj-constraint-id">TC-08</span>
+              <span>No existing JavaScript module in <code>js/*.js</code> modified at all</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── WIREFRAMES ── -->
+    <section class="dj-section alt" aria-label="Wireframes">
+      <div class="container" style="max-width:860px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-pencil-ruler me-1"></i> Design Artefacts</span>
+          <h2 class="section-title">The Wireframes AI-DLC Produced</h2>
+          <p class="section-subtitle">Before any code was written, AI-DLC drew ASCII layout sketches of every view. These became the blueprint for the final implementation.</p>
+        </div>
+
+        <div class="row g-4 mt-1">
+          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="40">
+            <div class="glass-card h-100">
+              <div class="mb-2"><span class="dj-qa-stage-label">View 1 — Profile Selector</span></div>
+              <div class="dj-wireframe-block">+----------------------------------+
+| 👤 Child Profiles                |
+| Daily Progress Tracker           |
++----------------------------------+
+| [ + Add a Child Profile ]        |
+|                                  |
+| +---------------+ +------------+ |
+| | 🧒 Aarav      | | 🧒 Priya   | |
+| | Age 9         | | Age 7      | |
+| | [Select][Edit]| | [Select]   | |
+| | [×]           | | [Edit][×]  | |
+| +---------------+ +------------+ |
++----------------------------------+</div>
+            </div>
+          </div>
+          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="60">
+            <div class="glass-card h-100">
+              <div class="mb-2"><span class="dj-qa-stage-label">View 2 — Monthly Calendar</span></div>
+              <div class="dj-wireframe-block">+----------------------------------+
+| [🧒 Aarav ▾]   [📊 Insights]    |
+| [<] November 2026 [>]            |
++----------------------------------+
+| Mon Tue Wed Thu Fri Sat Sun      |
+|      1   2   3   4   5   6      |
+|      🟢  🟡  🟢           ⚪    |
+|  7   8   9  [10] 11  12  13     |
+|  🟢  🟢  🟢  🟢* 🟡           |
++----------------------------------+
+| Tap a date to record or edit.    |
+| Future dates unavailable.        |</div>
+            </div>
+          </div>
+          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="80">
+            <div class="glass-card h-100">
+              <div class="mb-2"><span class="dj-qa-stage-label">View 3 — Daily Entry Panel</span></div>
+              <div class="dj-wireframe-block">+----------------------------------+
+| [← Back]  Wed, 12 November 2026 |
+| 🧒 Aarav                         |
++----------------------------------+
+| SECTION A — INATTENTION          |
+| Difficulty sustaining attention  |
+| [NR] [0] [1] [2] [3]            |
+| Easily distracted                |
+| [NR] [0] [1] [2] [3]            |
+| ... (9 symptoms total) ...       |
+|                                  |
+| SECTION B — HYPERACTIVITY        |
+| Fidgeting with hands or feet     |
+| [NR] [0] [1] [2] [3]            |
+| ... (12 symptoms total) ...      |
+|                                  |
+| CONTEXT: [✓]Home []School []Other|
+| Notes: [                       ] |
+| Achievements: [                ] |
+|                                  |
+| [Save Entry]  [Cancel]           |</div>
+            </div>
+          </div>
+          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="glass-card h-100">
+              <div class="mb-2"><span class="dj-qa-stage-label">View 4 — Monthly Insights</span></div>
+              <div class="dj-wireframe-block">+----------------------------------+
+| [← Back]  📊 Nov 2026 — Aarav   |
++----------------------------------+
+| OVERVIEW                         |
+| [30 days] [18 recorded]          |
+| [15 complete] [3 partial]        |
+|                                  |
+| CATEGORY SUMMARY                 |
+| Inattention  ████████░░  1.8/3   |
+| Hyperactivity ██████░░░  1.4/3   |
+|                                  |
+| TOP 5 SYMPTOMS                   |
+| 1. Easily distracted  15d (83%) |
+| 2. Difficulty sustaining 14d    |
+|                                  |
+| POSITIVE ACHIEVEMENTS            |
+| • Completed homework (Nov 4)     |
+|                                  |
+| SUGGESTIONS                      |
+| • Break tasks into smaller steps |
+| [Bar chart: scores per day]      |</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── WHAT WAS BUILT ── -->
+    <section class="dj-section" aria-label="What was built">
+      <div class="container" style="max-width:860px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-code me-1"></i> The Result</span>
+          <h2 class="section-title">What Was Actually Built</h2>
+          <p class="section-subtitle">Every feature below traces directly back to a question answered in the AIDLC process.</p>
+        </div>
+        <div class="row g-4 mt-1">
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="40">
+            <div class="dj-feature-card">
+              <div class="dj-feature-icon">👤</div>
+              <div class="dj-feature-title">Child Profile Management</div>
+              <ul class="dj-feature-list">
+                <li>Create, edit, delete profiles with name, age, DOB</li>
+                <li>Duplicate name validation</li>
+                <li>Confirm before delete</li>
+                <li>Auto-selects first profile on return visit</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="60">
+            <div class="dj-feature-card">
+              <div class="dj-feature-icon">📅</div>
+              <div class="dj-feature-title">Monthly Calendar</div>
+              <ul class="dj-feature-list">
+                <li>Correct day grid including leap years</li>
+                <li>Previous / next month navigation</li>
+                <li>🟢 / 🟡 / ⚪ indicators per date</li>
+                <li>Future dates blocked</li>
+                <li>Switch profile from calendar header</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="80">
+            <div class="dj-feature-card">
+              <div class="dj-feature-icon">📝</div>
+              <div class="dj-feature-title">Daily Observation Entry</div>
+              <ul class="dj-feature-list">
+                <li>9 Inattention + 12 Hyperactivity/Impulsivity symptoms</li>
+                <li>Score buttons: NR / 0 / 1 / 2 / 3 per symptom</li>
+                <li>Custom symptoms: add, edit, delete</li>
+                <li>Context checkboxes: Home / School / Other</li>
+                <li>Observation notes + positive achievements</li>
+                <li>Upsert save — edit mode auto-loads existing entry</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="dj-feature-card">
+              <div class="dj-feature-icon">📊</div>
+              <div class="dj-feature-title">Monthly Insights Dashboard</div>
+              <ul class="dj-feature-list">
+                <li>Overview stats: total days, recorded, complete, partial</li>
+                <li>Category bars: Inattention vs Hyperactivity average</li>
+                <li>Top 7 most-observed symptoms table</li>
+                <li>Chart.js bar chart: observations per day</li>
+                <li>Positive achievements listed from the month</li>
+                <li>5 practical recommendations per predominant category</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card mt-4" data-aos="fade-up" data-aos-delay="120">
+          <h3 class="h6 fw-bold mb-3" style="color:var(--primary);"><i class="fas fa-database me-2"></i>Files Created or Modified</h3>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div style="font-size:0.82rem;">
+                <div class="fw-700 mb-2" style="color:#059669;"><i class="fas fa-plus-circle me-1"></i>New files</div>
+                <div class="font-monospace" style="font-size:0.78rem; color:var(--text-muted); line-height:2;">
+                  progress-tracker.html<br>
+                  dev-journey.html <em>(this page)</em>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div style="font-size:0.82rem;">
+                <div class="fw-700 mb-2" style="color:#1a56db;"><i class="fas fa-edit me-1"></i>Modified files</div>
+                <div class="font-monospace" style="font-size:0.78rem; color:var(--text-muted); line-height:2;">
+                  css/styles.css (+300 lines)<br>
+                  index.html (+1 nav item)<br>
+                  about.html (+1 nav item)<br>
+                  assessment.html (+1 nav item)<br>
+                  brain-models.html (+1 nav item)<br>
+                  focus-smartwatch.html (+1 nav item)<br>
+                  morning-routine-tracker.html (+1 nav item)<br>
+                  references.html (+1 nav item)<br>
+                  sitting-challenge.html (+1 nav item)<br>
+                  smart-bag-assistant.html (+1 nav item)<br>
+                  statistics.html (+1 nav item)
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div style="font-size:0.82rem;">
+                <div class="fw-700 mb-2" style="color:#7c3aed;"><i class="fas fa-lock me-1"></i>Untouched</div>
+                <div class="font-monospace" style="font-size:0.78rem; color:var(--text-muted); line-height:2;">
+                  js/app.js<br>
+                  js/assessment.js<br>
+                  js/tasktracker.js<br>
+                  js/storage.js<br>
+                  js/database.js<br>
+                  js/recorder.js<br>
+                  js/charts.js<br>
+                  js/config.js<br>
+                  <em>All other JS files</em>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── WHAT AI-DLC TAUGHT US ── -->
+    <section class="dj-section alt" aria-label="Lessons">
+      <div class="container" style="max-width:760px;">
+        <div data-aos="fade-up">
+          <span class="section-eyebrow"><i class="fas fa-graduation-cap me-1"></i> Reflections</span>
+          <h2 class="section-title">What AI-DLC Taught Us</h2>
+        </div>
+        <div class="row g-4 mt-1">
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="40">
+            <div class="dj-insight">
+              <span class="dj-insight-icon">🎯</span>
+              <strong>Scope discipline prevents scope creep.</strong> When we agreed on "core loop only" in Question 4, every later decision was anchored to that boundary. JSON export was never re-opened for debate.
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="60">
+            <div class="dj-insight">
+              <span class="dj-insight-icon">🔍</span>
+              <strong>Questions surface hidden assumptions.</strong> The blast-radius question (Q10) revealed that <code>css/styles.css</code> would need changes — a detail we might have missed and caused a later conflict.
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="80">
+            <div class="dj-insight">
+              <span class="dj-insight-icon">📄</span>
+              <strong>Written decisions don't get forgotten.</strong> The <code>nrSymptoms[]</code> vs <code>scores{}</code> split came from a constraint defined in the feasibility stage. Having it written down meant the code matched the design.
+            </div>
+          </div>
+          <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="dj-insight">
+              <span class="dj-insight-icon">🧪</span>
+              <strong>An independent review catches gaps.</strong> The product-lead reviewer noticed that "surfaces at least one recommendation" was not testable when no data exists. That edge case was handled in the final <code>renderInsights()</code> empty state.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer style="background:var(--text);color:rgba(255,255,255,0.7);text-align:center;padding:1.5rem 1rem;font-size:0.8rem;">
+    <p class="mb-1">📋 Development Journey — ADHD Awareness Project</p>
+    <p class="mb-1">CBSE Science Exhibition 2026-27 &nbsp;|&nbsp; Amrita Vidyalayam, Thuckalay</p>
+    <p class="mb-0" style="opacity:0.5; font-size:0.75rem;">Built with AI-DLC — AI-Driven Development Life Cycle</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 700, once: true });
+
+    function toggleQA(el) {
+      const answer  = el.nextElementSibling;
+      const isOpen  = el.classList.contains('open');
+      // close all others in the same card
+      el.closest('.glass-card').querySelectorAll('.dj-qa-q.open').forEach(q => {
+        q.classList.remove('open');
+        q.nextElementSibling.classList.remove('open');
+      });
+      if (!isOpen) {
+        el.classList.add('open');
+        answer.classList.add('open');
+      }
+    }
+  </script>
+</body>
+</html>

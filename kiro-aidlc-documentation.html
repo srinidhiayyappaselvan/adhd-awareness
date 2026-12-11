@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiro AI-DLC — How We Built the ADHD Symptoms Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #fff;
+      color: #000;
+      font-size: 11pt;
+      line-height: 1.65;
+    }
+
+    /* suppress browser auto-detected phone/address/date link styling */
+    a { color: inherit; text-decoration: none; }
+
+    .page {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    /* ═══════════════════════════════════════
+       PRINT BUTTON — hidden on print
+    ═══════════════════════════════════════ */
+    .print-bar {
+      background: #000;
+      color: #fff;
+      padding: 0.6rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .print-bar span { font-size: 0.8rem; }
+    .btn-print {
+      background: #fff;
+      color: #000;
+      border: 2px solid #fff;
+      border-radius: 4px;
+      padding: 0.35rem 1.1rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* ═══════════════════════════════════════
+       COVER PAGE
+    ═══════════════════════════════════════ */
+    .cover {
+      border: 3px solid #000;
+      padding: 3.5rem 3rem 3rem;
+      margin-bottom: 0;
+      /* A4 at 96dpi screen preview ≈ 1122px tall, minus margins */
+      min-height: calc(297mm - 4rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cover-top { flex: 1; }
+    .cover-eyebrow {
+      display: inline-block;
+      border: 1.5px solid #000;
+      border-radius: 3px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      text-decoration: none;
+      color: #000;
+    }
+    .cover h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+      border-bottom: 3px solid #000;
+      padding-bottom: 0.75rem;
+    }
+    .cover-sub {
+      font-size: 0.9rem;
+      max-width: 560px;
+      line-height: 1.7;
+      margin: 0.75rem 0 0;
+      text-decoration: none;
+      color: #000;
+    }
+    .cover-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem 2rem;
+      border-top: 1.5px solid #000;
+      padding-top: 1.4rem;
+      margin-top: 0;
+      font-size: 0.82rem;
+    }
+    .cover-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .cover-meta-item .meta-label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .cover-meta-item .meta-value {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #000;
+    }
+
+    /* ═══════════════════════════════════════
+       TABLE OF CONTENTS
+    ═══════════════════════════════════════ */
+    .toc {
+      border: 2px solid #000;
+      padding: 2rem 2.5rem;
+      margin-bottom: 2rem;
+      min-height: calc(297mm - 4rem);
+      display: flex;
+      flex-direction: column;
+    }
+    .toc-title {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 2px solid #000;
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .toc-grid {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .toc-item {
+      font-size: 0.88rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px dotted #bbb;
+      color: #000;
+      text-decoration: none;
+    }
+    .toc-item:last-child { border-bottom: none; }
+    .toc-n {
+      font-weight: 800;
+      font-size: 0.82rem;
+      min-width: 24px;
+      flex-shrink: 0;
+      color: #000;
+    }
+
+    /* ═══════════════════════════════════════
+       SECTIONS
+    ═══════════════════════════════════════ */
+    .sec {
+      padding: 1.6rem 2rem;
+      border: 1.5px solid #000;
+      border-top: none;
+      page-break-inside: avoid;
+    }
+    /* sections that can break across pages */
+    .sec.breakable { page-break-inside: auto; }
+
+    .sec-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 2px solid #000;
+      padding-bottom: 0.6rem;
+    }
+    .sec-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #000;
+      background: #000;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sec-title { font-size: 1.15rem; font-weight: 800; }
+
+    p { font-size: 0.88rem; margin-bottom: 0.75rem; line-height: 1.7; }
+    p:last-child { margin-bottom: 0; }
+
+    h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 1.4rem 0 0.5rem;
+      border-left: 4px solid #000;
+      padding-left: 0.6rem;
+    }
+    h4 { font-size: 0.85rem; font-weight: 700; margin: 1rem 0 0.35rem; }
+
+    /* ═══════════════════════════════════════
+       CALLOUT BOXES
+    ═══════════════════════════════════════ */
+    .callout {
+      border: 1.5px solid #000;
+      border-left: 5px solid #000;
+      padding: 0.8rem 1rem;
+      margin: 0.9rem 0;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      background: #f5f5f5;
+    }
+    .callout-icon { font-size: 1rem; flex-shrink: 0; }
+
+    /* shaded = darker grey background */
+    .callout.shaded { background: #e8e8e8; }
+
+    /* ═══════════════════════════════════════
+       COMPARISON TABLE
+    ═══════════════════════════════════════ */
+    .cmp {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin: 0.9rem 0;
+    }
+    .cmp th {
+      border: 1.5px solid #000;
+      padding: 0.5rem 0.7rem;
+      font-weight: 800;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      background: #000;
+      color: #fff;
+    }
+    .cmp th:first-child { background: #555; color: #fff; }
+    .cmp td {
+      border: 1px solid #666;
+      padding: 0.5rem 0.7rem;
+      vertical-align: top;
+    }
+    .cmp td:first-child { font-weight: 600; background: #f0f0f0; }
+    .cmp td.old { background: #e8e8e8; }
+    .cmp td.new { background: #fff; }
+    .cmp tr:nth-child(even) td.old { background: #ddd; }
+    .cmp tr:nth-child(even) td.new { background: #f8f8f8; }
+
+    /* ═══════════════════════════════════════
+       PHASE GRID
+    ═══════════════════════════════════════ */
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin: 1rem 0;
+    }
+    .phase {
+      border: 2px solid #000;
+      padding: 0.9rem 0.75rem;
+      text-align: center;
+    }
+    .phase-num {
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 1px solid #000;
+      padding-bottom: 0.3rem;
+      margin-bottom: 0.4rem;
+    }
+    .phase-name { font-size: 0.88rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .phase-desc { font-size: 0.7rem; line-height: 1.5; color: #333; }
+
+    /* ═══════════════════════════════════════
+       Q&A BLOCKS
+    ═══════════════════════════════════════ */
+    .qa-stage {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1.5px solid #000;
+      display: inline-block;
+      padding: 0.2rem 0.75rem;
+      margin: 1rem 0 0.6rem;
+    }
+
+    .qa {
+      border: 1.5px solid #000;
+      margin-bottom: 0.75rem;
+      page-break-inside: avoid;
+    }
+    .qa-q {
+      background: #eee;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      border-bottom: 1px solid #000;
+    }
+    .qa-n {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #000;
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .qa-text { font-size: 0.84rem; font-weight: 700; flex: 1; line-height: 1.45; }
+
+    .qa-opts { padding: 0.5rem 0.9rem 0.6rem; }
+    .qa-opt {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      padding: 0.15rem 0;
+      font-size: 0.78rem;
+    }
+    .qa-opt.yes { font-weight: 700; }
+    .qa-opt.no  { color: #888; }
+    .tick { font-size: 0.7rem; flex-shrink: 0; margin-top: 2px; font-weight: 900; }
+    .dash { font-size: 0.7rem; flex-shrink: 0; margin-top: 2px; color: #bbb; }
+
+    .qa-why {
+      background: #f0f0f0;
+      border-top: 1px solid #000;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.76rem;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ═══════════════════════════════════════
+       WIREFRAMES
+    ═══════════════════════════════════════ */
+    .wf {
+      background: #fff;
+      border: 1.5px solid #000;
+      padding: 0.9rem 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.65rem;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.55;
+      margin: 0.6rem 0;
+    }
+
+    /* ═══════════════════════════════════════
+       REVIEW BOX
+    ═══════════════════════════════════════ */
+    .review {
+      border: 2px solid #000;
+      padding: 1rem 1.2rem;
+      margin: 0.9rem 0;
+      page-break-inside: avoid;
+    }
+    .verdict {
+      display: inline-block;
+      background: #000;
+      color: #fff;
+      padding: 0.2rem 0.9rem;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .finding {
+      font-size: 0.78rem;
+      padding: 0.3rem 0;
+      border-bottom: 1px dashed #999;
+    }
+    .finding:last-child { border-bottom: none; }
+
+    /* ═══════════════════════════════════════
+       FEATURE GRID
+    ═══════════════════════════════════════ */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin: 0.9rem 0;
+    }
+    .feat {
+      border: 1.5px solid #000;
+      padding: 0.9rem;
+    }
+    .feat-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 0.4rem; border-bottom: 1px solid #000; padding-bottom: 0.3rem; }
+    .feat-list { font-size: 0.75rem; line-height: 1.75; color: #222; }
+
+    /* ═══════════════════════════════════════
+       SCOPE TABLE
+    ═══════════════════════════════════════ */
+    .scope {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin: 0.75rem 0;
+    }
+    .scope th {
+      border: 1.5px solid #000;
+      padding: 0.5rem 0.75rem;
+      font-weight: 800;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #000;
+      color: #fff;
+    }
+    .scope th:first-child { background: #555; }
+    .scope td {
+      border: 1px solid #666;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.78rem;
+    }
+    .scope td:first-child { background: #f0f0f0; }
+    .scope td:last-child  { background: #fafafa; color: #555; }
+
+    /* ═══════════════════════════════════════
+       LESSONS
+    ═══════════════════════════════════════ */
+    .lessons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin: 0.9rem 0;
+    }
+    .lesson {
+      border: 1.5px solid #000;
+      padding: 0.9rem;
+      page-break-inside: avoid;
+    }
+    .lesson-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .lesson-desc  { font-size: 0.75rem; line-height: 1.6; color: #222; }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+    .doc-footer {
+      border: 2px solid #000;
+      border-top: 3px solid #000;
+      text-align: center;
+      padding: 1.2rem;
+      font-size: 0.75rem;
+      line-height: 1.9;
+      margin-top: 0;
+    }
+
+    /* ═══════════════════════════════════════
+       UTILITY
+    ═══════════════════════════════════════ */
+    code {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82em;
+      background: #eee;
+      border: 1px solid #ccc;
+      padding: 0 0.3rem;
+      border-radius: 2px;
+    }
+    hr { border: none; border-top: 1px solid #ccc; margin: 1rem 0; }
+
+    /* ═══════════════════════════════════════
+       PRINT STYLES
+    ═══════════════════════════════════════ */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm 13mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body { background: #fff; font-size: 10.5pt; }
+
+      .print-bar { display: none !important; }
+
+      .page { max-width: 100%; padding: 0; }
+
+      /* Cover gets its own page */
+      .cover {
+        page-break-after: always;
+        border: 3px solid #000;
+        min-height: 0;
+        height: 257mm; /* A4 297mm minus 2×20mm margins */
+        padding: 2.5rem 2rem 2.5rem;
+      }
+
+      /* TOC on its own page */
+      .toc {
+        page-break-after: always;
+        border: 2px solid #000;
+        min-height: 0;
+        height: 257mm;
+        padding: 2rem 2.5rem;
+      }
+
+      /* Section borders become a continuous document */
+      .sec { border: none; border-top: 1px solid #ccc; padding: 1.2rem 0; }
+      .sec-header { border-bottom: 2px solid #000; }
+
+      /* Keep small elements together */
+      .qa        { page-break-inside: avoid; }
+      .feat      { page-break-inside: avoid; }
+      .lesson    { page-break-inside: avoid; }
+      .review    { page-break-inside: avoid; }
+      .callout   { page-break-inside: avoid; }
+      .wf        { page-break-inside: avoid; font-size: 7pt; }
+      .phases    { page-break-inside: avoid; }
+
+      h3, h4     { page-break-after: avoid; }
+
+      .doc-footer { border: none; border-top: 2px solid #000; margin-top: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="print-bar">
+  <span>Kiro AI-DLC Documentation — ADHD Awareness Project · CBSE Science Exhibition 2026-27</span>
+  <button class="btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+</div>
+
+<div class="page">
+
+  <!-- ══ COVER ══ -->
+  <div class="cover">
+    <div class="cover-top">
+      <div class="cover-eyebrow">Process Documentation · CBSE Science Exhibition 2026-27</div>
+      <h1>Kiro AI-DLC<br>How We Built the<br>ADHD Symptoms Tracker</h1>
+      <p class="cover-sub">
+        A complete, plain-language walkthrough of how Kiro's AI-Driven Development Life Cycle (AI-DLC) guided every step of building the Daily Progress Tracker — from the very first question to the finished feature — without skipping a single decision.
+      </p>
+    </div>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <span class="meta-label">School</span>
+        <span class="meta-value">Amrita Vidyalayam, Thuckalay</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="meta-label">Exhibition</span>
+        <span class="meta-value">CBSE Science Exhibition 2026-27</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="meta-label">Developer</span>
+        <span class="meta-value">A Sri Nidhi (Student)</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="meta-label">Tool</span>
+        <span class="meta-value">Kiro IDE with AI-DLC</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TOC ══ -->
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <div class="toc-grid">
+      <div class="toc-item"><span class="toc-n">1</span> What is Kiro and what is AI-DLC?</div>
+      <div class="toc-item"><span class="toc-n">2</span> How AI-DLC differs from normal SDLC</div>
+      <div class="toc-item"><span class="toc-n">3</span> The four phases of AI-DLC</div>
+      <div class="toc-item"><span class="toc-n">4</span> Our project — the ADHD Symptoms Tracker</div>
+      <div class="toc-item"><span class="toc-n">5</span> Phase 1 — Ideation: all questions asked</div>
+      <div class="toc-item"><span class="toc-n">6</span> The wireframes AI-DLC designed</div>
+      <div class="toc-item"><span class="toc-n">7</span> Phase 2 — Inception</div>
+      <div class="toc-item"><span class="toc-n">8</span> Phase 3 — Construction</div>
+      <div class="toc-item"><span class="toc-n">9</span> Phase 4 — Operation</div>
+      <div class="toc-item"><span class="toc-n">10</span> What was built — the final feature</div>
+      <div class="toc-item"><span class="toc-n">11</span> What AI-DLC taught us</div>
+    </div>
+  </div>
+
+  <!-- ══ 1 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">1</div><div class="sec-title">What is Kiro, and What is AI-DLC?</div></div>
+
+    <p><strong>Kiro</strong> is an AI-powered development environment built by AWS. It is designed not just to write code, but to help a developer think through a problem properly before writing any code at all.</p>
+
+    <p>Inside Kiro is a framework called <strong>AI-DLC</strong> — Artificial Intelligence Driven Development Life Cycle. It is a structured process that an AI walks through with you, step by step. At each step it asks focused questions, records your answers as written documents, and waits for you to approve the results before moving forward.</p>
+
+    <div class="callout shaded">
+      <span class="callout-icon">◆</span>
+      <span><strong>The simplest way to describe it:</strong> Imagine having a highly experienced software engineer sitting beside you who not only helps you build the feature, but insists on writing everything down — the problem, the decisions, the design, the risks — before touching the keyboard. That is what AI-DLC does.</span>
+    </div>
+
+    <h3>What makes it different from just asking an AI to write code</h3>
+    <p>When you ask a standard AI assistant to "build a progress tracker," it immediately starts writing code based on assumptions it makes silently. AI-DLC does the opposite — it asks you questions first, records your answers, and only builds what you have confirmed you want. Nothing is assumed. Nothing is undocumented.</p>
+
+    <h3>What AI-DLC produces along the way</h3>
+    <p>By the time the first line of code is written, AI-DLC has already produced a set of written documents — called artefacts — that capture every important decision. For our project these included an Intent Statement, a Stakeholder Map, a Feasibility Assessment, a Risk Register, a Constraints Register, a Scope Document, Wireframes, a User Flow, and a Product Review. All of these exist as readable files you can open and share with anyone.</p>
+  </div>
+
+  <!-- ══ 2 ══ -->
+  <div class="sec breakable">
+    <div class="sec-header"><div class="sec-num">2</div><div class="sec-title">How AI-DLC Differs from Normal SDLC</div></div>
+
+    <p>A traditional Software Development Life Cycle (SDLC) describes <em>what phases a team should follow</em>. AI-DLC actually <em>does those phases with you</em> — it is not a methodology document, it is an active collaborator that moves through the process step by step.</p>
+
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th class="old">Traditional SDLC</th>
+          <th class="new">Kiro AI-DLC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Gathering requirements</td>
+          <td class="old">Business analysts hold meetings and write Word documents. Can take days or weeks.</td>
+          <td class="new">AI-DLC asks structured questions and writes the requirements document automatically from your answers — in the same session.</td>
+        </tr>
+        <tr>
+          <td>Making design decisions</td>
+          <td class="old">Architects draw diagrams in separate tools. Decisions made in meetings may never be written down.</td>
+          <td class="new">AI-DLC produces wireframes, user flows, and design artefacts as part of the same conversation.</td>
+        </tr>
+        <tr>
+          <td>Recording decisions</td>
+          <td class="old">Often undocumented or scattered across chat logs and emails. Easily forgotten.</td>
+          <td class="new">Every decision is written to a file: the question, the options, the answer chosen, and the reason.</td>
+        </tr>
+        <tr>
+          <td>Identifying risks</td>
+          <td class="old">A project manager maintains a separate risk register, often as an afterthought.</td>
+          <td class="new">AI-DLC generates a RAID log — Risks, Assumptions, Issues, Dependencies — directly from the feasibility questions.</td>
+        </tr>
+        <tr>
+          <td>Approval before moving on</td>
+          <td class="old">Phase exits depend on a Definition of Done, which is often skipped under time pressure.</td>
+          <td class="new">AI-DLC presents a full summary at the end of every stage and cannot proceed until you confirm it is correct.</td>
+        </tr>
+        <tr>
+          <td>Traceability</td>
+          <td class="old">Traceability between requirements and code is built manually and quickly becomes stale.</td>
+          <td class="new">Every artefact cites the question it came from. The chain from idea to design to code is maintained automatically.</td>
+        </tr>
+        <tr>
+          <td>Solo developer support</td>
+          <td class="old">Most SDLC frameworks assume a full team. A solo developer typically skips most phases.</td>
+          <td class="new">AI-DLC adapts to any team size, including a single student developer — the same rigour, without the overhead.</td>
+        </tr>
+        <tr>
+          <td>Protecting existing work</td>
+          <td class="old">Existing features can be accidentally broken. Impact is discovered during code review or by users.</td>
+          <td class="new">AI-DLC asks explicit blast-radius questions: exactly which files may be changed and which must not be touched. Those constraints are written down and enforced.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <span class="callout-icon">◆</span>
+      <span><strong>One sentence summary:</strong> Traditional SDLC is a process you are supposed to follow. AI-DLC is a process that happens to you — asking, documenting, and deciding alongside you so nothing important is ever skipped.</span>
+    </div>
+  </div>
+
+  <!-- ══ 3 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">3</div><div class="sec-title">The Four Phases of AI-DLC</div></div>
+
+    <p>AI-DLC organises every project into four sequential phases. Each phase asks different questions and produces different artefacts. A new phase never begins until the previous one has been reviewed and approved.</p>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-num">Phase 1</div>
+        <div class="phase-name">Ideation</div>
+        <div class="phase-desc">What are we building, for whom, and why? What are the risks and constraints? What does it look like?</div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Phase 2</div>
+        <div class="phase-name">Inception</div>
+        <div class="phase-desc">How exactly will it be built? Detailed requirements, architecture, user stories, and delivery plan.</div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Phase 3</div>
+        <div class="phase-name">Construction</div>
+        <div class="phase-desc">Build the actual code, write tests, and verify that everything works as designed.</div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Phase 4</div>
+        <div class="phase-name">Operation</div>
+        <div class="phase-desc">Ship it. Set up monitoring. Respond to problems. Gather feedback and improve.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="callout-icon">◆</span>
+      <span>AI-DLC never skips a phase. If a phase is not relevant, AI-DLC adjusts the depth — but it still asks the questions, records the decisions, and confirms with you before moving forward. Each phase feeds the next: decisions in Ideation constrain design in Inception; design in Inception tells Construction exactly what to build.</span>
+    </div>
+  </div>
+
+  <!-- ══ 4 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">4</div><div class="sec-title">Our Project — The ADHD Daily Progress Tracker</div></div>
+
+    <h3>The starting point</h3>
+    <p>The ADHD Awareness website was already built with pages about ADHD, an assessment tool, a morning routine tracker, and several other modules. What was missing was a way for parents to record daily observations over time and understand patterns across a whole month.</p>
+
+    <p>The initial request given to AI-DLC was:</p>
+
+    <div class="callout shaded">
+      <span class="callout-icon">"</span>
+      <span><em>Build a Daily Progress Tracker for the existing ADHD Awareness website. Create a new standalone page where parents can manage child profiles, use a monthly calendar to navigate dates, record daily symptom observations with a scoring system, and view a monthly insights dashboard with symptom frequency analysis and practical recommendations. Add navigation to all existing pages. Do not modify any existing pages or features beyond the navigation.</em></span>
+    </div>
+
+    <h3>Why this feature matters</h3>
+    <p>ADHD affects approximately 5–7% of school-age children. Parents often sense that some days are harder than others or that certain situations trigger more difficulty — but without a structured daily record, those observations stay invisible. This tracker gives parents a simple, completely private tool to notice and record those patterns over time, and to receive practical support suggestions based on what they have observed.</p>
+
+    <h3>The key constraint from the start</h3>
+    <p>The existing website was already working and in use. AI-DLC was asked to add this feature without breaking or changing anything that already existed. This is called a <strong>brownfield project</strong> — building on top of something that is already live. AI-DLC handles brownfield projects carefully, explicitly asking which files may be touched and which must not be changed at all.</p>
+  </div>
+
+  <!-- ══ 5 ══ -->
+  <div class="sec breakable">
+    <div class="sec-header"><div class="sec-num">5</div><div class="sec-title">Phase 1 — Ideation: Every Question Asked</div></div>
+
+    <p>The Ideation phase is where AI-DLC understands the problem. It asks structured questions across four focused areas: the goal and user, feasibility, scope, and design. Every question has multiple-choice options with a free-text "Other" escape hatch. The answers are recorded and turned into formal artefacts before anything else happens.</p>
+
+    <!-- INTENT CAPTURE -->
+    <div class="qa-stage">Intent Capture — Understanding the goal and the user</div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">1</div><div class="qa-text">What is the primary goal — what must this tracker deliver to be considered successful?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. Give parents a consistent daily habit of recording behavioural observations for their child</div>
+        <div class="qa-opt yes"><span class="tick">✓</span> B. Help parents spot which symptom categories are most prominent over a month</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Replace the need to consult a professional by giving parents a detailed analytical dashboard</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. Serve as a school-to-home communication tool shared between teachers and parents</div>
+      </div>
+      <div class="qa-why">Why both A and B: the daily habit is the input mechanism; the monthly pattern detection is the payoff. Neither works without the other.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">2</div><div class="qa-text">Who is the primary user, and which scenario should the page be optimised for?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. A single parent using their own device — no sharing, no teacher access in this version</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. A parent who sometimes lets a teacher or carer fill in observations on the same device</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Multiple family members wanting separate login views on the same device</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. A teacher maintaining records for several children across a classroom</div>
+      </div>
+      <div class="qa-why">This single answer ruled out authentication, shared sessions, multi-user accounts, and cloud sync — dramatically simplifying the entire project.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">3</div><div class="qa-text">How will we know when this feature is successfully built?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. A parent can record a full month of observations, save them, and view a monthly summary with no bugs or data loss</div>
+        <div class="qa-opt yes"><span class="tick">✓</span> B. The monthly insights dashboard shows at least one specific, actionable recommendation tied to the most observed symptom category</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Parents return to use the tracker at least 20 days per month on average</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. The tool exports data in a format a professional could use in a consultation</div>
+      </div>
+      <div class="qa-why">Two clear, testable success criteria were locked. The recommendations engine in the final dashboard directly delivers criterion B.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">4</div><div class="qa-text">What is the scope boundary for Version 1 — what should be built now and what should wait?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt no"><span class="dash">–</span> A. Everything — including data export, printable reports, and backup features</div>
+        <div class="qa-opt yes"><span class="tick">✓</span> B. Core loop only: child profile + calendar + daily entry + monthly insights. Data export, backup, and print deferred to a later version</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Core loop plus data export but not printable reports</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. Core loop plus printable reports but not data export</div>
+      </div>
+      <div class="qa-why">The most important decision in the project. By deferring export features, the entire feature was deliverable before the exhibition without cutting any core value.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">5</div><div class="qa-text">How should the safety disclaimer be shown? The existing site already shows an awareness banner on every page.</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. Reuse the existing site-wide awareness ribbon — no additional disclaimer needed on this page</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. Add the disclaimer as a prominent card inside the page as well</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. Show it as a pop-up on first visit only</div>
+      </div>
+      <div class="qa-why">No extra code needed — the existing ribbon already carries the right message on every page of the site.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">6</div><div class="qa-text">Where in the navigation menu should the new "Daily Progress Tracker" link appear?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. After "Sitting Challenge" and before "Statistics" — grouped with the other interactive tools, before the reference pages</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. As the last item in the menu</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. As the first item after Home — the most prominent position</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. After "Morning Tracker" — grouped with other daily-use tools</div>
+      </div>
+      <div class="qa-why">The link was added in exactly this position across all existing pages of the site.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">7</div><div class="qa-text">Who has final decision authority over the scope and content of this feature?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt no"><span class="dash">–</span> A. The student developer, with no other approvals required</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. The CBSE Science Exhibition judging panel criteria define what success looks like</div>
+        <div class="qa-opt yes"><span class="tick">✓</span> E. No formal approval process — the BRS requirements document is the authoritative scope reference</div>
+      </div>
+      <div class="qa-why">AI-DLC did not add an unnecessary approval workflow. The requirements document was treated as the ground truth.</div>
+    </div>
+
+    <!-- FEASIBILITY -->
+    <div class="qa-stage">Feasibility — Checking whether it can actually be built</div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">8</div><div class="qa-text">Is the browser's built-in storage large enough to hold months of daily observation data for one or more children?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. No quota risk — estimated ~75 KB per child per month, well within the browser's 5–10 MB limit</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. Yes, risk — the app should warn when storage is running low</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Yes, risk — enforce a maximum data retention period</div>
+      </div>
+      <div class="qa-why">AI-DLC calculated the estimate from first principles: 1 child × 30 days × 25 symptoms × ~100 bytes ≈ 75 KB. No quota warnings needed.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">9</div><div class="qa-text">Which browsers must the tracker work on?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. Any modern browser — Chrome, Firefox, Safari, Edge — only standard browser storage and standard web features are needed</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. Chrome and Edge only</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Chrome only</div>
+      </div>
+      <div class="qa-why">Unlike some other tools on the site (which use Bluetooth or microphone), this tracker needs no special browser permissions — it works everywhere.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">10</div><div class="qa-text">How much can we change in existing files without risking the site breaking?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt no"><span class="dash">–</span> A. Only add a navigation link to each existing page, and create the new page — nothing else at all</div>
+        <div class="qa-opt yes"><span class="tick">✓</span> B. The same, plus the shared stylesheet can receive new styles appended to the end of it — but no existing styles may be changed</div>
+      </div>
+      <div class="qa-why">This became a formal constraint. All new styles were added with a unique prefix so they could never accidentally clash with existing styles.</div>
+    </div>
+
+    <!-- SCOPE -->
+    <div class="qa-stage">Scope Definition — Locking exactly what will be built</div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">11</div><div class="qa-text">What is the minimum set of capabilities that delivers real value to a parent?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. Child profile management + monthly calendar + daily observation entry + monthly insights dashboard — all four together</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. Daily entry only — build the other views later</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. Everything including export and reports in one go</div>
+      </div>
+      <div class="qa-why">All four views are needed for the feature to be usable. Building fewer would leave parents with no way to review what they have entered.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">12</div><div class="qa-text">Should parents be able to add their own custom symptom names, beyond the 21 predefined ones?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt no"><span class="dash">–</span> A. No — the predefined list is sufficient</div>
+        <div class="qa-opt yes"><span class="tick">✓</span> B. Yes — custom symptom management (add, edit, delete) is Must Have for Version 1</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Nice to have, but can be deferred</div>
+      </div>
+      <div class="qa-why">Every child with ADHD is different. Parents may observe behaviours specific to their child that do not appear in the standard clinical list.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">13</div><div class="qa-text">In what order should the feature be built?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. Foundation first (data model and storage) → then the views (calendar and entry form) → then analytics (the insights dashboard)</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. Daily entry first — it is the most visible part</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Calendar first — prove the hardest part works</div>
+      </div>
+      <div class="qa-why">Building the data layer first means the views and the dashboard are both built on a stable, tested foundation. Nothing has to be rewritten later.</div>
+    </div>
+
+    <!-- MOCKUPS -->
+    <div class="qa-stage">Rough Mockups — Deciding how it will look and feel</div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">14</div><div class="qa-text">Should the four views be separate pages, or all on one page with the views swapped in and out?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. One page, four views — the same approach used by the Assessment and Sitting Challenge pages on the existing site</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. Separate pages for each view</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. One long scrolling page with all views stacked</div>
+        <div class="qa-opt no"><span class="dash">–</span> D. Pop-up panels on top of the calendar</div>
+      </div>
+      <div class="qa-why">Consistent with the existing site. No browser navigation history is affected when moving between views.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">15</div><div class="qa-text">Which visual design should this page follow?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. Exact match to the existing site — same fonts, same blue colour, same card style, same animations — so it looks native</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. A fresh visual identity separate from the rest of the site</div>
+      </div>
+      <div class="qa-why">A visitor to the site cannot tell the tracker was added separately. It looks and feels like it was always there.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">16</div><div class="qa-text">Should the page be designed for desktop first, or mobile first?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. Desktop-first, with the layout adapting correctly to tablets and phones — consistent with the existing site</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. Mobile-first</div>
+        <div class="qa-opt no"><span class="dash">–</span> C. Desktop only</div>
+      </div>
+      <div class="qa-why">The exhibition runs on a laptop. Parents at home may use their phone. Both must work well.</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-n">17</div><div class="qa-text">What accessibility standard should be followed?</div></div>
+      <div class="qa-opts">
+        <div class="qa-opt yes"><span class="tick">✓</span> A. WCAG 2.1 AA intent — the same level as the existing site — including skip navigation, keyboard navigation, and readable colour contrast</div>
+        <div class="qa-opt no"><span class="dash">–</span> B. No formal accessibility requirement</div>
+      </div>
+      <div class="qa-why">The calendar grid was designed with proper table roles so screen readers can navigate it. Each symptom row was marked as a group of choices.</div>
+    </div>
+
+    <!-- PRODUCT REVIEW -->
+    <div class="qa-stage">Product Review — Independent check before proceeding</div>
+
+    <p>After the Intent Capture stage, AI-DLC dispatched an independent product-lead reviewer agent to check the Intent Statement and Stakeholder Map for completeness, business alignment, and testability before proceeding further.</p>
+
+    <div class="review">
+      <div class="verdict">✓ READY — Cleared to proceed</div>
+      <p style="font-size:0.82rem;margin-bottom:0.75rem;">"The intent statement and stakeholder map are well-framed, internally consistent, and sufficient to proceed. The scope boundary is clearly drawn at the core loop, stakeholders are correctly identified, and success metrics are grounded in confirmed answers."</p>
+      <div class="finding"><strong>Advisory finding 1:</strong> Some scope entries cited the wrong source — cleanup recommended before the next stage.</div>
+      <div class="finding"><strong>Advisory finding 2:</strong> "Sole decision-maker" was inferred rather than stated — present as an inference.</div>
+      <div class="finding"><strong>Advisory finding 3:</strong> The success metric "surfaces at least one recommendation" was not testable when no data exists — add defined behaviour for this edge case. <em>(Resolved: the final dashboard shows a friendly empty-state message.)</em></div>
+      <div class="finding"><strong>Advisory finding 4:</strong> The blast-radius constraint should be carried forward explicitly into the technical documentation. <em>(Resolved: formalised as constraints in the register.)</em></div>
+    </div>
+  </div>
+
+  <!-- ══ 6 ══ -->
+  <div class="sec breakable">
+    <div class="sec-header"><div class="sec-num">6</div><div class="sec-title">The Wireframes AI-DLC Designed</div></div>
+
+    <p>After confirming the design questions, AI-DLC produced layout blueprints for all four views. These are called wireframes — they show the structure and content of each screen. They became the exact blueprint used for the final implementation.</p>
+
+    <h3>View 1 — Choose a Child Profile</h3>
+    <div class="wf">+------------------------------------------------------------------+
+|  CHILD PROFILES — Daily Progress Tracker                         |
+|  Track and understand your child's daily behaviour patterns.     |
++------------------------------------------------------------------+
+|  [ + Add a Child Profile ]                                        |
+|                                                                  |
+|  +--------------------+  +--------------------+                 |
+|  | Aarav               |  | Priya               |                |
+|  | Age 9               |  | Age 7               |                |
+|  | [Select] [Edit] [X] |  | [Select] [Edit] [X] |                |
+|  +--------------------+  +--------------------+                 |
+|                                                                  |
+|  Add Profile (inline, no pop-up):                                |
+|  Name [______________]  Age [__]  Date of birth [__________]    |
+|  [Save]  [Cancel]                                                |
++------------------------------------------------------------------+</div>
+
+    <h3>View 2 — Monthly Calendar</h3>
+    <div class="wf">+------------------------------------------------------------------+
+|  [Aarav v]                             [View Insights]           |
+|  [< Previous]      November 2026      [Next >]                   |
++------------------------------------------------------------------+
+|  Mon   Tue   Wed   Thu   Fri   Sat   Sun                         |
+|   --    --    --    --    --    1     2                           |
+|                                     [G]  [O]                     |
+|   3     4     5     6     7     8    9                            |
+|         [G]  [Y]   [G]                                           |
+|   10   11   [12]  13   14   15   16                              |
+|   [G]  [G]  [G]  [Y]                                             |
++------------------------------------------------------------------+
+|  [G] = Green dot: complete entry    -- Dot key --                |
+|  [Y] = Yellow dot: partial entry    [G] All symptoms answered    |
+|  [O] = No dot: no entry recorded    [Y] Some symptoms answered   |
+|                                     [O] No entry saved           |
+|  Tap any past or current date to record or edit observations.    |
+|  Future dates cannot be tapped.                                   |
++------------------------------------------------------------------+</div>
+
+    <h3>View 3 — Daily Observation Entry</h3>
+    <div class="wf">+------------------------------------------------------------------+
+|  [<- Back to Calendar]        Wednesday, 12 November 2026       |
+|  Aarav                                                           |
++------------------------------------------------------------------+
+|  Score guide:                                                    |
+|  NR = Not recorded today   0 = Not observed   1 = Mild          |
+|  2 = Moderate              3 = Significant (affects daily life)  |
+|                                                                  |
+|  SECTION A — INATTENTION (9 symptoms)                           |
+|  ---------------------------------------------------------------- |
+|  Difficulty sustaining attention in tasks                        |
+|  [ NR ]  [ 0 ]  [ 1 ]  [ 2 ]  [ 3 ]                            |
+|  Easily distracted by external stimuli                           |
+|  [ NR ]  [ 0 ]  [ 1 ]  [ 2 ]  [ 3 ]                            |
+|  ... (7 more symptoms in this section) ...                        |
+|                                                                  |
+|  SECTION B — HYPERACTIVITY & IMPULSIVITY (12 symptoms)          |
+|  ---------------------------------------------------------------- |
+|  Fidgeting with hands or feet                                    |
+|  [ NR ]  [ 0 ]  [ 1 ]  [ 2 ]  [ 3 ]                            |
+|  ... (11 more symptoms in this section) ...                       |
+|                                                                  |
+|  CUSTOM SYMPTOMS (added by parent)                               |
+|  Sleep difficulties   [ NR ]  [ 0 ]  [ 1 ]  [ 2 ]  [ 3 ]       |
+|  [ + Add a custom symptom ]                                       |
+|                                                                  |
+|  Where observed today:  [x] Home   [ ] School   [ ] Other       |
+|                                                                  |
+|  Observation notes (optional):  [                             ]  |
+|  Positive achievements today (optional): [                    ]  |
+|                                                                  |
+|  [      Save Entry      ]     [ Cancel ]                         |
+|  Saved — (shown briefly after saving)                            |
++------------------------------------------------------------------+</div>
+
+    <h3>View 4 — Monthly Insights Dashboard</h3>
+    <div class="wf">+------------------------------------------------------------------+
+|  [<- Back to Calendar]  November 2026 Insights — Aarav          |
++------------------------------------------------------------------+
+|  OVERVIEW                                                        |
+|  [ 30 days total ]  [ 18 days recorded ]  [ 15 complete ]        |
+|  [ 3 partial entries ]                                           |
+|                                                                  |
+|  CATEGORY AVERAGES                                               |
+|  Inattention      ||||||||||||||||----    avg 1.8 out of 3       |
+|  Hyperactivity    ||||||||||||||------    avg 1.4 out of 3       |
+|                                                                  |
+|  MOST FREQUENTLY OBSERVED                                        |
+|  1. Easily distracted .............. 15 days  (83%)             |
+|  2. Difficulty sustaining attention . 14 days  (78%)             |
+|  3. Fidgeting ........................ 12 days  (67%)             |
+|  ... (up to 7 symptoms listed) ...                               |
+|                                                                  |
+|  POSITIVE ACHIEVEMENTS THIS MONTH                               |
+|  - Completed homework with fewer reminders  (Nov 4)             |
+|  - Waited for a turn during a game  (Nov 11)                     |
+|                                                                  |
+|  PRACTICAL SUGGESTIONS                                           |
+|  Based on the most frequently observed category this month:     |
+|  - Break tasks into smaller, clearly labelled steps             |
+|  - Use visual schedules and checklists                           |
+|  - Reduce distractions at homework time                         |
+|  - Give one instruction at a time                                |
+|                                                                  |
+|  [Bar chart: number of observations recorded each day]          |
++------------------------------------------------------------------+</div>
+
+    <h3>User Flow — How a parent moves through the feature</h3>
+    <div class="wf">Parent opens the page
+      |
+      +-- No profile exists? --> [View 1: Profile Selector]
+      |         Add profile --> select it
+      |
+      v
+[View 2: Monthly Calendar]  (default view when a profile exists)
+  - Current month shown, today highlighted
+  - Dots show which dates have entries
+      |
+      +-- Tap a past or today date  -->  [View 3: Daily Entry]
+      |         Fill in symptoms, notes, achievements
+      |         Save --> dot on calendar updates immediately
+      |         Back --> return to calendar
+      |
+      +-- Tap "View Insights"  -->  [View 4: Monthly Insights]
+                Statistics, chart, achievements, recommendations
+                Back --> return to calendar</div>
+  </div>
+
+  <!-- ══ 7 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">7</div><div class="sec-title">Phase 2 — Inception: Understanding the Problem Deeply</div></div>
+
+    <p>Once Ideation was complete and approved, AI-DLC moved into Inception — the phase where the broad decisions from Ideation are turned into precise, detailed specifications that a developer can build from without ambiguity.</p>
+
+    <h3>Reverse engineering the existing site</h3>
+    <p>Because this is a brownfield project, AI-DLC first studied the existing website — its structure, naming conventions, the libraries already in use, how other pages were built, and what storage keys were already taken. This ensured the new feature would fit naturally into the site rather than fighting against it.</p>
+
+    <h3>Requirements analysis</h3>
+    <p>The scope document from Ideation was expanded into a full set of testable requirements. Each requirement was given a unique identifier and written so that it could be clearly verified — not "it should be easy to use" but "the parent can tap a date, enter scores for all 21 symptoms, tap Save, and see the calendar dot update immediately."</p>
+
+    <h3>User stories</h3>
+    <p>Requirements were written from the parent's perspective: "As a parent, I want to add a child profile so that I can track observations separately for each of my children." Each story has acceptance criteria — the specific conditions that must be met for the story to be considered done.</p>
+
+    <h3>Refined mockups</h3>
+    <p>The rough wireframes from Ideation were refined into precise specifications: exact labels, button text, error messages, empty states, and mobile layouts. Every detail a developer would need was written down.</p>
+
+    <h3>Delivery planning</h3>
+    <p>The feature was broken into four logical units of work — foundation and storage, the calendar view, the daily entry form, and the insights dashboard — in the order they depend on each other. Each unit could be built and tested independently before the next was started.</p>
+
+    <div class="callout">
+      <span class="callout-icon">◆</span>
+      <span>By the end of Inception, every question about <em>what</em> to build was answered. The developer could pick up the Inception artefacts and build the feature without needing to make a single ambiguous design decision.</span>
+    </div>
+  </div>
+
+  <!-- ══ 8 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">8</div><div class="sec-title">Phase 3 — Construction: Building the Feature</div></div>
+
+    <p>Construction is where the actual code is written. AI-DLC does not abandon structure at this point — it generates code that precisely matches the specifications produced in Inception and verifies that the constraints from Ideation are respected.</p>
+
+    <h3>Built in four units, in the agreed order</h3>
+    <p><strong>Unit 1 — Foundation:</strong> The data storage layer. A versioned data structure was established in browser storage with separate namespacing to avoid any conflict with the existing site's data.</p>
+
+    <p><strong>Unit 2 — Monthly Calendar:</strong> Built on top of the foundation. Correctly generates the grid for any month, marks today, shows observation indicators for past dates, and blocks future dates.</p>
+
+    <p><strong>Unit 3 — Daily Observation Entry:</strong> All 21 predefined symptoms with five-option scoring (NR, 0, 1, 2, 3). Custom symptom management. Context, notes, and achievements. The save logic updates the calendar indicator immediately on save.</p>
+
+    <p><strong>Unit 4 — Monthly Insights Dashboard:</strong> Built last, consuming data saved by the entry form. Category averages, symptom frequency tables, positive achievements, and practical recommendations — plus a bar chart using the existing chart library already on the site.</p>
+
+    <h3>How the constraints from Ideation were respected</h3>
+    <div class="callout shaded">
+      <span class="callout-icon">◆</span>
+      <span>All new styles were added with a unique prefix so they could never clash with existing styles. All existing JavaScript files were left completely untouched. Each of the 10 existing pages received exactly one new navigation link and nothing else. The new feature's data was stored under its own unique key, completely separate from every other feature on the site.</span>
+    </div>
+  </div>
+
+  <!-- ══ 9 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">9</div><div class="sec-title">Phase 4 — Operation: Shipping and Monitoring</div></div>
+
+    <p>Operation is the phase where the feature moves from "built and tested" to "in front of users." For a school exhibition project, this phase is lighter than it would be for a commercial product — but it still matters.</p>
+
+    <h3>Deployment</h3>
+    <p>The new page and updated stylesheet were added to the existing website. All navigation links across all pages were updated. The site was verified to open correctly on the exhibition laptop and on a mobile phone.</p>
+
+    <h3>What parents need to know about their data</h3>
+    <p>All data is stored in the browser itself. Parents were informed clearly that their data lives only on the device they use — if they clear their browser history or use a different device, the data will not be there. This is a deliberate design choice: there is no server, no account, and no way for anyone else to access the data. Privacy is completely guaranteed.</p>
+
+    <h3>Feedback and future improvements</h3>
+    <p>The Operation phase also captures what was learned from real use and what could be improved in a future version. The deferred features from Ideation — data export, backup, and printable reports — are the natural candidates for Version 2.</p>
+
+    <div class="callout">
+      <span class="callout-icon">◆</span>
+      <span>The Operation phase is not an afterthought — it is the moment where the feature meets the real world. AI-DLC treats this seriously: every deployment has rollback steps, every new feature has an observable health check, and every piece of feedback is a potential improvement for the next cycle.</span>
+    </div>
+  </div>
+
+  <!-- ══ 10 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">10</div><div class="sec-title">What Was Built — The Final Feature</div></div>
+
+    <p>The Daily Progress Tracker is a fully working, four-view feature on the ADHD Awareness website. Everything a parent needs is on one page, completely private, with no internet connection required.</p>
+
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat-title">Child Profile Management</div>
+        <div class="feat-list">
+          Create, edit, and delete profiles for each child<br>
+          Name, age, and date of birth stored privately<br>
+          Switch between children from the calendar header<br>
+          Each child's data is completely separate
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-title">Monthly Calendar</div>
+        <div class="feat-list">
+          Shows every day of the month in a grid<br>
+          Green dot = all symptoms answered<br>
+          Yellow dot = some symptoms answered<br>
+          No dot = no entry saved for that date<br>
+          Future dates cannot be tapped
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-title">Daily Observation Entry</div>
+        <div class="feat-list">
+          9 Inattention + 12 Hyperactivity/Impulsivity symptoms<br>
+          5 choices per symptom: NR, Not observed, Mild,<br>Moderate, Significant<br>
+          Parents can add, edit, and delete custom symptoms<br>
+          Context, observation notes, and achievements
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-title">Monthly Insights Dashboard</div>
+        <div class="feat-list">
+          Overview: days recorded, complete, and partial<br>
+          Category comparison: Inattention vs Hyperactivity<br>
+          Most frequently observed symptoms<br>
+          Positive achievements from the month<br>
+          5 practical support suggestions
+        </div>
+      </div>
+    </div>
+
+    <h3>What was in scope, and what was deliberately saved for later</h3>
+    <table class="scope">
+      <thead>
+        <tr>
+          <th>Built in Version 1</th>
+          <th>Saved for Version 2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Child profile management</td><td>Export observation data as a file</td></tr>
+        <tr><td>Monthly calendar with observation indicators</td><td>Backup and restore data</td></tr>
+        <tr><td>Daily symptom scoring (NR and 0 to 3)</td><td>Printable monthly reports</td></tr>
+        <tr><td>Custom symptom management</td><td>Comparing two months side by side</td></tr>
+        <tr><td>Context, notes, and positive achievements</td><td>Teacher or carer access</td></tr>
+        <tr><td>Monthly insights with category analysis</td><td>Cloud sync or any server</td></tr>
+        <tr><td>Practical support recommendations</td><td></td></tr>
+        <tr><td>Navigation added to all existing pages</td><td></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout shaded">
+      <span class="callout-icon">◆</span>
+      <span><strong>The scope table was written at the start of the project, in the Ideation phase.</strong> When the feature was delivered, it matched the table exactly — nothing was added without discussion and nothing was cut. This is what a written, agreed scope produces: a feature that delivers exactly what was promised.</span>
+    </div>
+  </div>
+
+  <!-- ══ 11 ══ -->
+  <div class="sec">
+    <div class="sec-header"><div class="sec-num">11</div><div class="sec-title">What AI-DLC Taught Us</div></div>
+
+    <div class="lessons">
+      <div class="lesson">
+        <div class="lesson-title">Scope discipline prevents wasted effort</div>
+        <div class="lesson-desc">When we agreed on "core loop only" in Question 4, that decision was written down and never re-opened. Data export was never debated again — it had a formal "deferred" status. Without that written boundary, it is very easy to keep adding features until nothing gets finished.</div>
+      </div>
+      <div class="lesson">
+        <div class="lesson-title">Questions surface hidden assumptions</div>
+        <div class="lesson-desc">The feasibility question about how much the existing files could be changed revealed that the shared stylesheet would need additions — a detail that might have been missed until it caused a problem. Writing the constraint down in advance meant it was respected throughout.</div>
+      </div>
+      <div class="lesson">
+        <div class="lesson-title">Written decisions cannot be forgotten</div>
+        <div class="lesson-desc">Because design decisions were written down in a decisions document, subtle requirements like how "Not Recorded" answers should be stored and counted were remembered and implemented correctly — rather than being discovered as a bug after the feature was live.</div>
+      </div>
+      <div class="lesson">
+        <div class="lesson-title">Independent review catches gaps</div>
+        <div class="lesson-desc">An independent AI reviewer noted that the success metric "surfaces at least one recommendation" was not testable when no data exists for the month. That edge case was then explicitly handled — the dashboard shows a friendly message when there is nothing to display.</div>
+      </div>
+      <div class="lesson">
+        <div class="lesson-title">Traceability means nothing gets invented</div>
+        <div class="lesson-desc">Every design choice traces back to a question and an answer. When implementing any part of the feature, every decision had already been made and recorded. The developer was building, not designing on the fly.</div>
+      </div>
+      <div class="lesson">
+        <div class="lesson-title">Build order matters</div>
+        <div class="lesson-desc">Building the data layer first, the views second, and the analytics last meant each piece was built on a stable foundation. Because the order was decided and written down in Inception, the developer never had to stop mid-way to redesign something.</div>
+      </div>
+    </div>
+
+    <div class="callout shaded">
+      <span class="callout-icon">◆</span>
+      <span><strong>The bigger lesson:</strong> AI-DLC does not slow development down — it speeds up the parts that matter. Time spent on questions and decisions at the start is far less than time spent fixing misunderstandings, reverting broken features, or arguing about scope in the middle of building. The process pays for itself.</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    <div><strong>Kiro AI-DLC Process Documentation &nbsp;·&nbsp; ADHD Awareness Project</strong></div>
+    <div>CBSE Science Exhibition 2026-27 &nbsp;·&nbsp; Amrita Vidyalayam, Thuckalay</div>
+    <div style="font-size:0.7rem;color:#555;margin-top:0.3rem;">Built with Kiro IDE — AI-Driven Development Life Cycle (AI-DLC)</div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  document.querySelector('.btn-print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>

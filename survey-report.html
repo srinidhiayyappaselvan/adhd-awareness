@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ADHD Awareness Survey Report — A. Sri Nidhi</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;background:#e8eeff;color:#1e293b;font-size:11pt;line-height:1.6;}
+a{color:#1a56db;text-decoration:none;}
+
+/* ── colour palette ── */
+:root{
+  --blue:#1a56db;
+  --purple:#7c3aed;
+  --teal:#0d9488;
+  --green:#059669;
+  --amber:#d97706;
+  --red:#dc2626;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#e2e8f0;
+}
+
+/* ── print bar ── */
+.pbar{background:var(--blue);color:#fff;padding:.6rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.pbar span{font-size:.8rem;}
+.pbtn{background:#fff;color:var(--blue);border:none;border-radius:3px;padding:.35rem 1.1rem;font-weight:700;font-size:.8rem;cursor:pointer;}
+
+/* ── pages ── */
+.page{
+  width:794px;
+  min-height:1123px;
+  background:#fff;
+  border:3px solid var(--blue);
+  margin:1.5rem auto;
+  padding:2.5rem 2.8rem;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* ── cover ── */
+.cover-top{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;}
+.cover-eyebrow{font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--blue);color:var(--blue);display:inline-block;padding:.2rem .75rem;margin-bottom:1rem;border-radius:4px;}
+.cover h1{font-size:2rem;font-weight:800;line-height:1.2;border-bottom:3px solid var(--blue);padding-bottom:.6rem;margin-bottom:.6rem;color:var(--text);}
+.cover-sub{font-size:.86rem;line-height:1.65;max-width:100%;margin-bottom:0;color:var(--muted);}
+.cover-big{text-align:center;padding:.5rem 0 .3rem;}
+.cover-big-num{font-size:5.5rem;font-weight:800;line-height:1;color:var(--blue);}
+.cover-big-label{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:.3rem;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0 0;}
+.stat-box{border:2px solid var(--border);border-left:4px solid var(--blue);padding:.8rem 1rem;border-radius:4px;}
+.stat-num{font-size:1.6rem;font-weight:800;line-height:1;color:var(--blue);}
+.stat-label{font-size:.7rem;color:var(--muted);line-height:1.45;margin-top:.25rem;}
+.stat-box:nth-child(2) .stat-num{color:var(--purple);}
+.stat-box:nth-child(2){border-left-color:var(--purple);}
+.stat-box:nth-child(3) .stat-num{color:var(--amber);}
+.stat-box:nth-child(3){border-left-color:var(--amber);}
+.stat-box:nth-child(4) .stat-num{color:var(--green);}
+.stat-box:nth-child(4){border-left-color:var(--green);}
+.cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 2rem;border-top:1.5px solid var(--border);padding-top:1rem;width:100%;}
+.cover-meta-item{display:flex;flex-direction:column;gap:.1rem;}
+.meta-lbl{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.meta-val{font-size:.85rem;font-weight:600;color:var(--text);}
+
+/* ── section pages ── */
+.sec-label{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:var(--blue);color:#fff;display:inline-block;padding:.2rem .8rem;margin-bottom:.7rem;border-radius:3px;}
+.sec-title{font-size:1.2rem;font-weight:800;border-bottom:2px solid var(--blue);padding-bottom:.4rem;margin-bottom:.9rem;color:var(--text);}
+.sec-sub{font-size:.82rem;color:var(--muted);margin-bottom:.9rem;}
+
+h3{font-size:.86rem;font-weight:700;border-left:4px solid var(--blue);padding-left:.5rem;margin:.9rem 0 .4rem;color:var(--text);}
+h4{font-size:.8rem;font-weight:700;margin:.7rem 0 .3rem;color:var(--text);}
+p{font-size:.8rem;margin-bottom:.5rem;line-height:1.6;color:var(--text);}
+p:last-child{margin-bottom:0;}
+
+/* ── callout ── */
+.callout{border:1.5px solid var(--blue);border-left:5px solid var(--blue);background:#eff6ff;padding:.6rem .9rem;margin:.7rem 0;font-size:.8rem;line-height:1.55;color:#1e3a8a;border-radius:0 6px 6px 0;}
+.callout.dark{background:#f0fdf4;border-color:var(--green);border-left-color:var(--green);color:#14532d;}
+.callout.amber{background:#fffbeb;border-color:var(--amber);border-left-color:var(--amber);color:#78350f;}
+.callout-num{font-size:1.5rem;font-weight:800;display:block;margin-bottom:.2rem;}
+.callout-txt{font-size:.78rem;}
+
+/* ── key finding box ── */
+.finding{border:2px solid var(--blue);border-radius:8px;padding:.65rem .9rem;margin:.7rem 0;display:flex;gap:.9rem;align-items:flex-start;background:#eff6ff;}
+.finding-pct{font-size:1.8rem;font-weight:800;flex-shrink:0;line-height:1;min-width:65px;color:var(--blue);}
+.finding-desc{font-size:.78rem;line-height:1.5;color:#1e3a8a;}
+
+/* ── chart containers ── */
+.chart-wrap{position:relative;margin:.6rem 0;}
+.chart-wrap.h200{height:200px;}
+.chart-wrap.h220{height:220px;}
+.chart-wrap.h240{height:240px;}
+.chart-wrap.h260{height:260px;}
+.chart-wrap.h280{height:280px;}
+.chart-wrap.h300{height:300px;}
+.chart-label{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#555;margin-bottom:.2rem;}
+
+/* ── two col ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:.4rem 0;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;margin:.4rem 0;}
+
+/* ── table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.76rem;margin:.5rem 0;}
+.tbl th{background:var(--blue);color:#fff;padding:.35rem .65rem;font-weight:700;font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;text-align:left;}
+.tbl td{padding:.32rem .65rem;border-bottom:1px solid var(--border);}
+.tbl tr:nth-child(even) td{background:#f8faff;}
+.tbl .bold{font-weight:700;}
+.tbl .shaded{background:#dbeafe!important;}
+
+/* ── theme strip ── */
+.theme-list{list-style:none;padding:0;margin:.6rem 0;}
+.theme-list li{padding:.45rem .75rem;border-bottom:1px solid var(--border);font-size:.82rem;display:flex;gap:.6rem;align-items:flex-start;color:var(--text);}
+.theme-list li:last-child{border-bottom:none;}
+.theme-list li::before{content:'▸';font-weight:700;flex-shrink:0;color:var(--blue);}
+
+/* ── quote block ── */
+.quote{border-left:4px solid var(--purple);background:#f5f3ff;padding:.5rem .9rem;font-style:italic;font-size:.78rem;color:#3b0764;margin:.4rem 0;line-height:1.6;border-radius:0 4px 4px 0;}
+
+/* ── footer strip ── */
+.page-footer{border-top:1.5px solid var(--border);padding-top:.5rem;margin-top:auto;padding-top:.5rem;font-size:.65rem;color:var(--muted);display:flex;justify-content:space-between;flex-shrink:0;}
+
+/* ── highlight num ── */
+.hl{font-weight:800;color:var(--blue);}
+
+/* ══ PRINT ══ */
+@media print{
+  @page{size:A4;margin:13mm 12mm;}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  body{background:#fff;}
+  .pbar{display:none!important;}
+  .page{
+    width:100%;
+    min-height:0;
+    height:267mm;
+    margin:0;
+    border:2px solid #1a56db;
+    padding:1.8rem 2rem;
+    page-break-after:always;
+    page-break-inside:avoid;
+  }
+  .page:last-child{page-break-after:auto;}
+  .chart-wrap.h200{height:170px;}
+  .chart-wrap.h220{height:185px;}
+  .chart-wrap.h240{height:195px;}
+  .chart-wrap.h260{height:210px;}
+  .chart-wrap.h280{height:220px;}
+  .chart-wrap.h300{height:230px;}
+}
+</style>
+</head>
+<body>
+
+<!-- PRINT BAR -->
+<div class="pbar">
+  <span>ADHD Awareness Survey Report — A. Sri Nidhi | CBSE Science Exhibition 2026-27</span>
+  <button class="pbtn" onclick="window.print()">🖨️ Save as PDF</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — COVER
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="cover-top">
+
+    <!-- top: eyebrow + title + subtitle -->
+    <div>
+      <div class="cover-eyebrow">Survey Analysis Report · CBSE Science Exhibition 2026-27</div>
+      <h1 style="font-size:2.2rem;font-weight:800;line-height:1.15;border-bottom:3px solid var(--blue);padding-bottom:.6rem;margin-bottom:.6rem;color:var(--text);">ADHD Awareness &amp; Practical Support</h1>
+      <p style="font-size:.88rem;color:var(--muted);line-height:1.65;margin-bottom:0;">To understand public awareness of ADHD and identify gaps in knowledge about practical support tools available to children. This survey was conducted as part of the project <strong style="color:var(--text);">Improving the Quality of Life of Children with ADHD</strong>.</p>
+    </div>
+
+    <!-- middle: big number + 4 stat boxes -->
+    <div>
+      <div class="cover-big">
+        <div class="cover-big-num">192</div>
+        <div class="cover-big-label">Survey Responses Collected</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem;">30 November – 9 December 2026</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num">68.2%</div>
+          <div class="stat-label">Uncertain or unaware of practical support tools<br><span style="font-size:.68rem;">131 out of 192 respondents</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">43.7%</div>
+          <div class="stat-label">Uncertain or held a misconception about the primary cause of ADHD<br><span style="font-size:.68rem;">84 out of 192 respondents</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">46.4%</div>
+          <div class="stat-label">Selected "I don't know" for specific support tools<br><span style="font-size:.68rem;">89 out of 192 respondents</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">14.6%</div>
+          <div class="stat-label">Have actually used a support tool with a child<br><span style="font-size:.68rem;">28 out of 192 respondents</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- bottom: QR + meta -->
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;border-top:1.5px solid var(--border);padding-top:1rem;margin-top:.5rem;">
+
+      <!-- QR code -->
+      <div style="display:flex;align-items:center;gap:.9rem;flex-shrink:0;">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=https%3A%2F%2Fforms.gle%2FM9Z2Xa8x5GQ7pKLN9&color=1a56db&bgcolor=ffffff&margin=4"
+          alt="QR code — scan to take the survey"
+          width="90" height="90"
+          style="border:2px solid var(--blue);border-radius:6px;display:block;"
+        >
+        <div>
+          <div style="font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:.25rem;">📱 Survey Still Active</div>
+          <div style="font-size:.75rem;font-weight:700;color:var(--text);margin-bottom:.15rem;">Scan to respond</div>
+          <div style="font-size:.62rem;color:var(--muted);word-break:break-all;">forms.gle/M9Z2Xa8x5GQ7pKLN9</div>
+        </div>
+      </div>
+
+      <!-- Meta grid -->
+      <div class="cover-meta" style="border-top:none;padding-top:0;margin-top:0;flex:1;">
+        <div class="cover-meta-item"><span class="meta-lbl">Conducted by</span><span class="meta-val">A. Sri Nidhi</span></div>
+        <div class="cover-meta-item"><span class="meta-lbl">School</span><span class="meta-val">Amrita Vidyalayam, Thuckalay</span></div>
+        <div class="cover-meta-item"><span class="meta-lbl">Project</span><span class="meta-val">Improving the Quality of Life of Children with ADHD</span></div>
+        <div class="cover-meta-item"><span class="meta-lbl">Total Responses</span><span class="meta-val">192 participants</span></div>
+      </div>
+
+    </div>
+
+  </div><!-- /cover-top -->
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — WHO PARTICIPATED
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="sec-label">Section 1</div>
+  <div class="sec-title">Who Participated?</div>
+  <p class="sec-sub">192 people responded. The survey reached parents, teachers, students, and community members across a range of age groups.</p>
+
+  <div class="two-col">
+    <div>
+      <h3>Respondent Type</h3>
+      <div class="chart-label">Count by category</div>
+      <div class="chart-wrap h220"><canvas id="c-type"></canvas></div>
+    </div>
+    <div>
+      <h3>Age Distribution</h3>
+      <div class="chart-label">Percentage of respondents</div>
+      <div class="chart-wrap h220"><canvas id="c-age"></canvas></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:.5rem;">
+    <div>
+      <h3>Direct Interaction with a Child with ADHD</h3>
+      <div class="chart-label">Yes vs No</div>
+      <div class="chart-wrap h200"><canvas id="c-interact"></canvas></div>
+    </div>
+    <div>
+      <h3>Interaction Rate by Category</h3>
+      <div class="chart-label">% who answered Yes</div>
+      <div class="chart-wrap h200"><canvas id="c-interact-cat"></canvas></div>
+    </div>
+  </div>
+<br>
+  <div class="callout dark" style="margin-top:.8rem;">
+    <strong>Key observation:</strong> Parents make up the largest group at 54.2% (104 responses), making this dataset especially relevant for understanding how ADHD awareness reaches the primary caregivers. <span class="hl">59.9% of all respondents have never directly interacted with a child diagnosed with ADHD</span> — meaning most responses reflect community perception rather than lived experience.
+  </div>
+
+  <div class="page-footer">
+    <span>ADHD Awareness &amp; Practical Support — Survey Analysis Report</span>
+    <span>A. Sri Nidhi · Amrita Vidyalayam, Thuckalay</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — UNDERSTANDING ADHD
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="sec-label">Section 2</div>
+  <div class="sec-title">Do People Understand ADHD?</div>
+  <p class="sec-sub">Respondents were asked what they believed to be the primary cause of ADHD. Only one answer was scientifically correct.</p>
+
+  <div class="two-col">
+    <div>
+      <h3>What do you believe causes ADHD?</h3>
+      <div class="chart-label">All 192 respondents</div>
+      <div class="chart-wrap h200"><canvas id="c-cause"></canvas></div>
+    </div>
+    <div>
+      <h3>Correct vs Uncertain/Misconception</h3>
+      <div class="chart-label">By respondent type</div>
+      <div class="chart-wrap h200"><canvas id="c-cause-cat"></canvas></div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-pct">43.7%</div>
+    <div class="finding-desc">
+      <strong>84 out of 192 respondents</strong> either did not know the primary cause of ADHD or selected a common misconception (screen time, junk food, or poor parenting).<br>
+      <span style="font-size:.74rem;color:#444;">Misconceptions can delay diagnosis and prevent children from receiving appropriate support.</span>
+    </div>
+  </div>
+
+  <table class="tbl">
+    <thead><tr><th>Belief about the cause of ADHD</th><th>Count</th><th>%</th><th>Category</th></tr></thead>
+    <tbody>
+      <tr><td>Neurodevelopmental condition (brain development differences)</td><td>108</td><td>56.3%</td><td><strong>Correct</strong></td></tr>
+      <tr><td>I don't know</td><td>53</td><td>27.6%</td><td>Uncertain</td></tr>
+      <tr><td>Excessive screen time / video games</td><td>21</td><td>10.9%</td><td>Misconception</td></tr>
+      <tr class="shaded"><td>Eating too much sugar / junk food</td><td>7</td><td>3.6%</td><td>Misconception</td></tr>
+      <tr><td>Poor parenting / lack of discipline</td><td>3</td><td>1.6%</td><td>Misconception</td></tr>
+    </tbody>
+  </table>
+<br>
+  <div class="callout">
+    <strong>Teacher awareness gap:</strong> Although teachers showed the highest rate of correct understanding at 65.4%, <span class="hl">15.4% of teachers still attributed ADHD to screen time</span> — a persistent misconception that could affect how they respond to students in the classroom.
+  </div>
+
+  <div class="page-footer">
+    <span>ADHD Awareness &amp; Practical Support — Survey Analysis Report</span>
+    <span>A. Sri Nidhi · Amrita Vidyalayam, Thuckalay</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 4 — TOOL AWARENESS
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="sec-label">Section 3</div>
+  <div class="sec-title">Awareness of Practical Support Tools</div>
+  <p class="sec-sub">Respondents were asked whether they knew of any tools or resources that can help children with ADHD in everyday life, and then which specific tools they recognised.</p>
+
+  <div class="two-col">
+    <div>
+      <h3>General Tool Awareness</h3>
+      <div class="chart-label">Not sure + Not aware = Uncertain/Not Aware</div>
+      <div class="chart-wrap h200"><canvas id="c-awareness"></canvas></div>
+    </div>
+    <div>
+      <h3>Which Specific Tools Are Recognised?</h3>
+      <div class="chart-label">Multiple selection — % of 192</div>
+      <div class="chart-wrap h200"><canvas id="c-tools"></canvas></div>
+    </div>
+  </div>
+<br>
+  <div class="finding">
+    <div class="finding-pct">68.2%</div>
+    <div class="finding-desc">
+      <strong>131 out of 192 respondents</strong> were either not aware of practical support tools or were unsure whether such tools existed. This is the most significant finding of the survey.<br>
+      <span style="font-size:.74rem;">"Not aware" (38.5%) + "Not sure" (29.7%) = 68.2% combined uncertainty.</span>
+    </div>
+  </div>
+
+  <table class="tbl">
+    <thead><tr><th>Awareness level</th><th>Count</th><th>%</th></tr></thead>
+    <tbody>
+      <tr class="shaded"><td>Uncertain / Not Aware (combined: Not aware + Not sure)</td><td>131</td><td>68.2%</td></tr>
+      <tr><td>Not aware of any tools</td><td>74</td><td>38.5%</td></tr>
+      <tr><td>Not sure</td><td>57</td><td>29.7%</td></tr>
+      <tr><td>Aware but have not used any</td><td>33</td><td>17.2%</td></tr>
+      <tr><td>Aware and have used tools</td><td>28</td><td>14.6%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>ADHD Awareness &amp; Practical Support — Survey Analysis Report</span>
+    <span>A. Sri Nidhi · Amrita Vidyalayam, Thuckalay</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 5 — GAPS AND COMPARISONS
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="sec-label">Section 4</div>
+  <div class="sec-title">Where the Gaps Are</div>
+  <p class="sec-sub">Comparing uncertainty across respondent types and the impact of direct experience with a child with ADHD.</p>
+
+  <div class="two-col">
+    <div>
+      <h3>Uncertain / Not Aware by Respondent Type</h3>
+      <div class="chart-label">% who were uncertain or unaware of tools</div>
+      <div class="chart-wrap h220"><canvas id="c-gap-type"></canvas></div>
+    </div>
+    <div>
+      <h3>Tool Awareness by Direct Interaction</h3>
+      <div class="chart-label">Those who have vs have not interacted with an ADHD child</div>
+      <div class="chart-wrap h220"><canvas id="c-gap-interact"></canvas></div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-pct">1.7%</div>
+    <div class="finding-desc">
+      Of respondents with <strong>no direct interaction</strong> with a child with ADHD had actually used a support tool — compared to <strong>33.8%</strong> of those who had direct experience. Direct contact makes a transformative difference to practical awareness.
+    </div>
+  </div>
+
+  <h3>Uncertainty by Respondent Type — Detailed View</h3>
+  <table class="tbl">
+    <thead><tr><th>Respondent type</th><th>Total</th><th>Uncertain / Not Aware</th><th>Aware (used or not)</th></tr></thead>
+    <tbody>
+      <tr><td>Parents</td><td>104</td><td class="bold">71.2% (74)</td><td>28.8% (30)</td></tr>
+      <tr><td>Teachers</td><td>26</td><td class="bold">61.5% (16)</td><td>38.5% (10)</td></tr>
+      <tr><td>Students</td><td>17</td><td class="bold">70.6% (12)</td><td>29.4% (5)</td></tr>
+      <tr><td>Other</td><td>45</td><td class="bold">66.7% (30)</td><td>33.3% (15)</td></tr>
+    </tbody>
+  </table>
+<br>
+  <div class="callout dark">
+    <strong>Critical insight:</strong> Even teachers — the group most likely to work with children with ADHD — show a <span class="hl">61.5% uncertainty rate</span> about practical support tools. Parents, the largest group, show the highest uncertainty at 71.2%. Building awareness across all groups is essential.
+  </div>
+
+  <div class="page-footer">
+    <span>ADHD Awareness &amp; Practical Support — Survey Analysis Report</span>
+    <span>A. Sri Nidhi · Amrita Vidyalayam, Thuckalay</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 6 — SUGGESTIONS & CONCLUSION
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="sec-label">Section 5</div>
+  <div class="sec-title">What People Suggested &amp; Conclusion</div>
+
+  <div class="two-col">
+    <div>
+      <h3>Themes from Open-Ended Responses</h3>
+      <ul class="theme-list">
+        <li><strong>Routine and structure</strong> — Visual charts, checklists, timers, and task lists to give children predictable structure</li>
+        <li><strong>Positive encouragement</strong> — Patience, praise, calm communication, and avoiding scolding</li>
+        <li><strong>Breaking tasks into small steps</strong> — Short sessions, one instruction at a time, the Pomodoro technique</li>
+        <li><strong>Physical activity and mindfulness</strong> — Yoga, meditation, breathing exercises, classical dance</li>
+        <li><strong>Creative and sensory activities</strong> — Colouring, beads, puzzles, sensory rooms</li>
+        <li><strong>Behavioural support</strong> — Therapy, counselling, EMDR, reward charts</li>
+        <li><strong>Spending time with children</strong> — Identifying triggers, understanding their interests, connecting with love and patience</li>
+      </ul>
+
+      <div class="quote">"Providing a calm environment, giving clear instructions, encouraging regular breaks and using positive reinforcement can help support children with ADHD."</div>
+      <div class="quote">"Every child with ADHD can study well, develop normally and lead a successful life."</div>
+    </div>
+
+    <div>
+      <h3>Overall Findings at a Glance</h3>
+      <div class="chart-wrap h280"><canvas id="c-summary"></canvas></div>
+      <div style="font-size:.68rem;color:#555;margin-top:.4rem;text-align:center;">% of 192 respondents in each awareness category</div>
+    </div>
+  </div>
+
+  <div class="page-footer" style="margin-top:.6rem;">
+    <span>Survey conducted by A. Sri Nidhi · Amrita Vidyalayam, Thuckalay · CBSE Science Exhibition 2026-27</span>
+    <span>Total responses: 192</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 7 — CONCLUSION
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="sec-label">Conclusion</div>
+  <div class="sec-title">Project Conclusion &amp; Relevance</div>
+
+  <div style="border:2px solid var(--blue);border-radius:8px;padding:1.4rem 1.6rem;margin-bottom:1.2rem;">
+    <p style="font-size:.92rem;line-height:1.75;color:var(--text);">The survey highlights that awareness of ADHD and practical ways to support children remains an important area for improvement. Although some respondents demonstrated an understanding of ADHD, many were unsure about its causes and the tools that can help children in everyday life.</p>
+    <p style="font-size:.92rem;line-height:1.75;color:var(--text);margin-top:.75rem;">The findings highlight the need to create greater awareness among parents, teachers and the community about understanding children's behavioural difficulties and providing appropriate support. Through this project, <em>Improving the Quality of Life of Children with ADHD</em>, I aim to encourage understanding, patience, positive reinforcement and practical support.</p>
+    <p style="font-weight:800;margin-top:1rem;font-size:1rem;text-align:center;color:var(--blue);">Every child deserves to be understood, supported and given an opportunity to shine.</p>
+  </div>
+
+  <!-- <h3>What This Survey Showed Us</h3>
+  <div class="stats-grid" style="margin-top:.5rem;">
+    <div class="stat-box">
+      <div class="stat-num">68.2%</div>
+      <div class="stat-label">of respondents were uncertain or unaware of tools to support children with ADHD in daily life</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" style="color:var(--purple);">43.7%</div>
+      <div class="stat-label" style="color:var(--muted);">held a misconception or had no knowledge of the primary cause of ADHD</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" style="color:var(--amber);">46.4%</div>
+      <div class="stat-label" style="color:var(--muted);">could not name a single specific tool that can help a child with ADHD</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" style="color:var(--green);">33.8%</div>
+      <div class="stat-label" style="color:var(--muted);">of those with direct ADHD experience had actually used a support tool — vs only 1.7% with no experience</div>
+    </div>
+  </div> -->
+
+  <div class="callout dark" style="margin-top:1rem;">
+    <strong>Why awareness matters:</strong> When parents, teachers and community members understand ADHD correctly and know what tools can help, children receive earlier support, face fewer misconceptions, and have a better chance to thrive in school and at home.
+  </div>
+
+  <div class="callout amber" style="margin-top:.6rem;">
+    <strong>What this project does:</strong>
+     The ADHD Awareness Website and Daily Progress Tracker, along with online and offline assessments, visual timers, focus challenges and routine trackers, help parents and teachers understand behavioural patterns and monitor children's progress. Smart assistive prototypes, including a voice-enabled Morning Routine Tracker, RFID Smart School Bag and Focus Reminder Watch, encourage independence, organization and focus in everyday activities. Together with the ADHD Brain Comparison Model and awareness resources, these tools aim to bridge the gap between awareness and practical support, helping children build confidence and reach their potential.
+  </div>
+
+  <div class="page-footer" style="margin-top:auto;">
+    <span>Survey conducted by A. Sri Nidhi · Amrita Vidyalayam, Thuckalay · CBSE Science Exhibition 2026-27</span>
+    <span>192 responses</span>
+  </div>
+</div>
+
+<!-- ══ CHARTS ══ -->
+<script>
+window.onload = function() {
+
+  const GS = ['#1a56db','#7c3aed','#0d9488','#059669','#d97706','#dc2626','#64748b'];
+  const noAnim = { animation: { duration: 0 } };
+
+  // ── Page 2 ──
+
+  // Respondent type — horizontal bar
+  new Chart(document.getElementById('c-type'), {
+    type:'bar',
+    data:{
+      labels:['Parent','Other','Teacher','Student'],
+      datasets:[{data:[104,45,26,17],backgroundColor:['#1a56db','#7c3aed','#0d9488','#d97706'],borderColor:'#fff',borderWidth:1}]
+    },
+    options:{...noAnim,indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.x} responses`}}},
+      scales:{x:{beginAtZero:true,ticks:{font:{size:9}}},y:{ticks:{font:{size:9}}}}}
+  });
+
+  // Age — doughnut
+  new Chart(document.getElementById('c-age'), {
+    type:'doughnut',
+    data:{
+      labels:['36–45 yrs (38.5%)','26–35 yrs (34.9%)','46–55 yrs (11.5%)','18–25 yrs (8.3%)','Below 18 (5.7%)','Above 55 (1.0%)'],
+      datasets:[{data:[74,67,22,16,11,2],backgroundColor:['#1a56db','#7c3aed','#0d9488','#059669','#d97706','#94a3b8'],borderColor:'#fff',borderWidth:2}]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'right',labels:{font:{size:8},boxWidth:12,padding:8}}}}
+  });
+
+  new Chart(document.getElementById('c-interact'), {
+    type:'doughnut',
+    data:{
+      labels:['No interaction (59.9%)','Has interacted (40.1%)'],
+      datasets:[{data:[115,77],backgroundColor:['#94a3b8','#1a56db'],borderColor:'#fff',borderWidth:2}]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:9},boxWidth:12}}}}
+  });
+
+  new Chart(document.getElementById('c-interact-cat'), {
+    type:'bar',
+    data:{
+      labels:['Teacher\n(n=26)','Other\n(n=45)','Parent\n(n=104)','Student\n(n=17)'],
+      datasets:[{label:'% who have interacted',data:[61.5,51.1,36.5,35.3],backgroundColor:['#0d9488','#7c3aed','#1a56db','#d97706'],borderColor:'#fff',borderWidth:1}]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y}%`}}},
+      scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%',font:{size:9}}},x:{ticks:{font:{size:8}}}}}
+  });
+
+  // ── Page 3 ──
+
+  new Chart(document.getElementById('c-cause'), {
+    type:'doughnut',
+    data:{
+      labels:['Correct: Neurodevelopmental (56.3%)','Don\'t know (27.6%)','Screen time (10.9%)','Junk food (3.6%)','Poor parenting (1.6%)'],
+      datasets:[{data:[108,53,21,7,3],backgroundColor:['#059669','#64748b','#dc2626','#d97706','#7c3aed'],borderColor:'#fff',borderWidth:2}]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'right',labels:{font:{size:8},boxWidth:12,padding:6}}}}
+  });
+
+  new Chart(document.getElementById('c-cause-cat'), {
+    type:'bar',
+    data:{
+      labels:['Teacher','Parent','Student','Other'],
+      datasets:[
+        {label:'Correct',data:[65.4,52.9,52.9,60.0],backgroundColor:'#059669'},
+        {label:'Uncertain',data:[19.2,31.7,29.4,24.4],backgroundColor:'#94a3b8'},
+        {label:'Misconception',data:[15.4,15.4,17.6,15.6],backgroundColor:'#dc2626'}
+      ]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:8},boxWidth:10}}},
+      scales:{
+        x:{stacked:true,ticks:{font:{size:9}}},
+        y:{stacked:true,max:100,ticks:{callback:v=>v+'%',font:{size:9}}}
+      }}
+  });
+
+  // ── Page 4 ──
+
+  new Chart(document.getElementById('c-awareness'), {
+    type:'doughnut',
+    data:{
+      labels:['Uncertain / Not Aware (68.2%)','Aware, not used (17.2%)','Aware and used (14.6%)'],
+      datasets:[{data:[131,33,28],backgroundColor:['#dc2626','#d97706','#059669'],borderColor:'#fff',borderWidth:3}]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:9},boxWidth:14,padding:8}}}}
+  });
+
+  new Chart(document.getElementById('c-tools'), {
+    type:'bar',
+    data:{
+      labels:["I don't know",'Activity materials','Visual routine charts','Reward charts','Visual clocks/timers'],
+      datasets:[{data:[89,52,44,32,25],backgroundColor:['#94a3b8','#1a56db','#7c3aed','#0d9488','#d97706'],borderColor:'#fff',borderWidth:1}]
+    },
+    options:{...noAnim,indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.x} respondents`}}},
+      scales:{x:{beginAtZero:true,ticks:{font:{size:9}}},y:{ticks:{font:{size:8}}}}}
+  });
+
+  // ── Page 5 ──
+
+  new Chart(document.getElementById('c-gap-type'), {
+    type:'bar',
+    data:{
+      labels:['Parents\n(n=104)','Students\n(n=17)','Other\n(n=45)','Teachers\n(n=26)'],
+      datasets:[{label:'% Uncertain / Not Aware',data:[71.2,70.6,66.7,61.5],backgroundColor:['#1a56db','#7c3aed','#0d9488','#d97706'],borderColor:'#fff',borderWidth:1}]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y}%`}}},
+      scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%',font:{size:9}}},x:{ticks:{font:{size:8}}}}}
+  });
+
+  new Chart(document.getElementById('c-gap-interact'), {
+    type:'bar',
+    data:{
+      labels:['Aware & Used','Aware Only','Not Sure','Not Aware'],
+      datasets:[
+        {label:'Has interacted (n=77)',data:[33.8,22.1,18.2,26.0],backgroundColor:'#1a56db'},
+        {label:'No interaction (n=115)',data:[1.7,13.9,37.4,47.0],backgroundColor:'#dc2626'}
+      ]
+    },
+    options:{...noAnim,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:8},boxWidth:10}}},
+      scales:{
+        y:{beginAtZero:true,max:60,ticks:{callback:v=>v+'%',font:{size:9}}},
+        x:{ticks:{font:{size:8}}}
+      }}
+  });
+
+  // ── Page 6 ──
+
+  new Chart(document.getElementById('c-summary'), {
+    type:'bar',
+    data:{
+      labels:['Correct ADHD understanding','Uncertain about ADHD cause','Aware & used tools','Uncertain about tools','Know no specific tool'],
+      datasets:[{
+        label:'% of 192 respondents',
+        data:[56.3,43.7,14.6,68.2,46.4],
+        backgroundColor:['#059669','#dc2626','#1a56db','#d97706','#7c3aed'],
+        borderColor:'#fff',borderWidth:1
+      }]
+    },
+    options:{...noAnim,indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.x}%`}}},
+      scales:{
+        x:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%',font:{size:9}}},
+        y:{ticks:{font:{size:8}}}
+      }}
+  });
+
+};
+</script>
+</body>
+</html>
