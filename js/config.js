@@ -213,6 +213,7 @@ const REFERENCES = [
   { title: 'CDC ADHD',                   url: 'https://www.cdc.gov/adhd/',                                                   icon: 'fa-globe',         desc: 'Centers for Disease Control and Prevention ADHD information.' },
   { title: 'NIMH',                       url: 'https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd', icon: 'fa-brain', desc: 'National Institute of Mental Health ADHD overview.' },
   { title: 'Indian ADHD Research',       url: 'https://pubmed.ncbi.nlm.nih.gov/?term=ADHD+India+children',                  icon: 'fa-book-medical',  desc: 'Published research on ADHD prevalence in Indian children.' },
+  { title: 'Quantitative Analysis of Movements in Children with ADHD',       url: 'https://www.mdpi.com/2076-3417/10/12/4116',                  icon: 'fa-book-medical',  desc: '' },
 ];
 
 /** Inattentive profile recommendations */
